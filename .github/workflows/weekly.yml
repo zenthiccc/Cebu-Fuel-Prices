@@ -18,6 +18,8 @@ concurrency:
 jobs:
   pipeline:
     runs-on: ubuntu-latest
+    outputs:
+      parse_outcome: ${{ steps.parse.outcome }}
     steps:
       - uses: actions/checkout@v4
 
@@ -34,6 +36,10 @@ jobs:
         run: uv run python -m ingest.cli scrape
 
       - name: Parse new reports
+        id: parse
+        # A new report that fails to parse still gets committed (so it isn't
+        # downloaded again) and the dashboard still deploys; the job new-reports-parsed fails the run.
+        continue-on-error: true
         run: uv run python -m ingest.cli parse --new
 
       - name: Load and build the warehouse (fails on any dbt test failure)
@@ -52,6 +58,12 @@ jobs:
             git commit -m "data: add $(git diff --cached --name-only data/parsed | wc -l | tr -d ' ') parsed report(s)"
             git push
           fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
 
       - name: Build the dashboard
         run: |
@@ -76,3 +88,16 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Runs after the deploy, so a report that doesn't parse fails the run without
+  # holding back the rest of the week's data.
+  new-reports-parsed:
+    needs: [pipeline, deploy]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if a new report didn't parse
+        run: |
+          if [ "${{ needs.pipeline.outputs.parse_outcome }}" = "failure" ]; then
+            echo "::error::A new report failed to parse; see the pipeline job's 'Parse new reports' step and manifest.csv."
+            exit 1
+          fi

@@ -35,6 +35,13 @@ def cmd_parse(args: argparse.Namespace) -> int:
     reasons = Counter(r.parse_note.split(";")[0][:110] for r in done if r.parse_status == "failed")
     for reason, n in reasons.most_common(25):
         print(f"  {n:4d}  {reason}")
+    if args.new and counts["failed"]:
+        # A new report that doesn't parse is news (a new layout?); a full re-parse
+        # always has the old scans failing, so only --new reports it in the exit code.
+        for r in done:
+            if r.parse_status == "failed":
+                print(f"NEW REPORT FAILED: week {r.week_start}: {r.parse_note}", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -96,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--limit", type=int, help="download at most N new files")
     s.set_defaults(func=cmd_scrape)
     s = sub.add_parser("parse", help="parse archived reports and record status in the manifest")
-    s.add_argument("--new", action="store_true", help="only files without a parse_status")
+    s.add_argument("--new", action="store_true", help="only files without a parse_status; exit 1 if any of them fails")
     s.set_defaults(func=cmd_parse)
     s = sub.add_parser("load", help="load manifest and parsed cells into data/warehouse.duckdb (schema raw)")
     s.set_defaults(func=cmd_load)
