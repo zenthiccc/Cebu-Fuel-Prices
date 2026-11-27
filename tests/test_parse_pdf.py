@@ -97,3 +97,32 @@ def test_parse_cell_thousands_separator():
 def test_is_empty(raw, empty):
     from ingest.parse_pdf import _is_empty
     assert _is_empty(raw) is empty
+
+
+class _FakeDoc:
+    """Rows of one block, each 10 units tall on one page, and its city labels."""
+
+    def __init__(self, products, labels):
+        from ingest.parse_pdf import _Row
+        self.rows = [_Row(p, 0, 10 * i + 5, 10 * i, 10 * i + 10) for i, p in enumerate(products)]
+        self._labels = labels
+
+    def labels(self, column):
+        return [(s, t, 1, 10.0) for s, t in self._labels]
+
+
+def test_label_reprinted_in_one_block_is_kept():
+    from ingest.parse_pdf import _assign_lgus
+    doc = _FakeDoc(["RON 95", "RON 91", "DIESEL"], [(15, "Naga City"), (16, "Naga City")])
+    notes = []
+    assert _assign_lgus(doc, [[0, 1, 2]], notes) == ["Naga City"]
+    assert notes
+
+
+def test_two_places_in_one_block_fail():
+    # Block A lost its last products and block B its first, so the product order
+    # never restarts and the rows read as one block with two different labels.
+    from ingest.parse_pdf import _assign_lgus
+    doc = _FakeDoc(["RON 91", "DIESEL", "DIESEL PLUS", "KEROSENE"], [(10, "Naga City"), (30, "Talisay City")])
+    with pytest.raises(LayoutError, match="share one block"):
+        _assign_lgus(doc, [[0, 1, 2, 3]], [])

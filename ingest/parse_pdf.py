@@ -35,7 +35,7 @@ from pathlib import Path
 
 import pdfplumber
 
-from .lgus import match_cebu_lgu, other_provinces_with
+from .lgus import match_cebu_lgu, normalize, other_provinces_with
 
 PRODUCTS = ["RON 100", "RON 97", "RON 95", "RON 91", "DIESEL", "DIESEL PLUS", "KEROSENE"]
 N = len(PRODUCTS)
@@ -707,6 +707,12 @@ def _assign_lgus(doc: _Doc, blocks: list[list[int]], notes: list[str]) -> list[s
         if off > 1.0:
             raise LayoutError(f"block {b}: label {best!r} is {off:.1f} rows off its block's center")
         if len(cands) > 1:
+            # A label reprinted after a page break is the same name. Two different names
+            # mean two places' rows ran together (a block missing its first products right
+            # after one missing its last), and the prices can't be split between them.
+            others = {normalize(t) for _, t in cands[1:]} - {normalize(best)}
+            if others:
+                raise LayoutError(f"block {b}: labels {[t for _, t in cands]} share one block of rows")
             notes.append(f"block {b}: kept {best!r}, ignored {[t for _, t in cands[1:]]}")
         labels.append(best)
     return labels
