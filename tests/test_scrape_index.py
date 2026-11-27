@@ -14,6 +14,12 @@ D = dt.date
     ("Febuary 24 to March 2", 2026, (D(2026, 2, 24), D(2026, 3, 2), None)),
     ("December 30, 2025 to January 5, 2026", 2026, (D(2025, 12, 30), D(2026, 1, 5), None)),
     ("December 26 to January 1, 2024", 2023, (D(2023, 12, 26), D(2024, 1, 1), None)),
+    # No year written: weeks start on a Tuesday, which settles whether the row is the
+    # start year or the end year (DOE has used both).
+    ("December 29 to January 4", 2026, (D(2026, 12, 29), D(2027, 1, 4), None)),
+    ("December 29 to January 4", 2027, (D(2026, 12, 29), D(2027, 1, 4), None)),
+    ("December 26 to January 1", 2023, (D(2023, 12, 26), D(2024, 1, 1), None)),
+    ("December 26 to January 1", 2024, (D(2023, 12, 26), D(2024, 1, 1), None)),
     # The written year is a typo; the row year wins.
     ("January 30, 2023 to February 1, 2024", 2024, (D(2024, 1, 30), D(2024, 2, 1), None)),
     ("October 13 to 16 (Province of Bohol)", 2025, (D(2025, 10, 13), D(2025, 10, 16), "Province of Bohol")),

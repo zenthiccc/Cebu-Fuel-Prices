@@ -65,9 +65,15 @@ def parse_label(label: str, row_year: int) -> tuple[dt.date, dt.date | None, str
         return dt.date(row_year, start_month, int(sd)), None, note
     end_month = _month(em) if em else start_month
     if start_month == 12 and end_month == 1:
-        # Explicit end year is the reliable anchor; otherwise the row is the start year
-        # ("December 26 to January 1, 2024" sits in the 2023 row).
-        end_year = int(ey) if ey else row_year + 1
+        # An explicit end year is the reliable anchor. Without one, the row may be the
+        # start year ("December 26 to January 1, 2024" sits in the 2023 row) or the end
+        # year ("December 31, 2024 to January 6, 2025" in the 2025 row). Weeks start on
+        # a Tuesday, so take the reading whose start is one; else the row is the start year.
+        if ey:
+            end_year = int(ey)
+        else:
+            tuesdays = [y for y in (row_year, row_year - 1) if dt.date(y, 12, int(sd)).weekday() == 1]
+            end_year = (tuesdays[0] if len(tuesdays) == 1 else row_year) + 1
         start_year = end_year - 1
     else:
         start_year = end_year = row_year
