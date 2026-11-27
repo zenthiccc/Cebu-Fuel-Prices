@@ -1,0 +1,409 @@
+psgc_code,psgc_name,province_code,province_name,is_city
+0600401000,Altavas,060400000,Aklan,false
+0600402000,Balete,060400000,Aklan,false
+0600403000,Banga,060400000,Aklan,false
+0600404000,Batan,060400000,Aklan,false
+0600405000,Buruanga,060400000,Aklan,false
+0600406000,Ibajay,060400000,Aklan,false
+0600407000,Kalibo,060400000,Aklan,false
+0600408000,Lezo,060400000,Aklan,false
+0600409000,Libacao,060400000,Aklan,false
+0600410000,Madalag,060400000,Aklan,false
+0600411000,Makato,060400000,Aklan,false
+0600412000,Malay,060400000,Aklan,false
+0600413000,Malinao,060400000,Aklan,false
+0600414000,Nabas,060400000,Aklan,false
+0600415000,New Washington,060400000,Aklan,false
+0600416000,Numancia,060400000,Aklan,false
+0600417000,Tangalan,060400000,Aklan,false
+0600601000,Anini-Y,060600000,Antique,false
+0600602000,Barbaza,060600000,Antique,false
+0600603000,Belison,060600000,Antique,false
+0600604000,Bugasong,060600000,Antique,false
+0600605000,Caluya,060600000,Antique,false
+0600606000,Culasi,060600000,Antique,false
+0600607000,Tobias Fornier,060600000,Antique,false
+0600608000,Hamtic,060600000,Antique,false
+0600609000,Laua-An,060600000,Antique,false
+0600610000,Libertad,060600000,Antique,false
+0600611000,Pandan,060600000,Antique,false
+0600612000,Patnongon,060600000,Antique,false
+0600613000,San Jose,060600000,Antique,false
+0600614000,San Remigio,060600000,Antique,false
+0600615000,Sebaste,060600000,Antique,false
+0600616000,Sibalom,060600000,Antique,false
+0600617000,Tibiao,060600000,Antique,false
+0600618000,Valderrama,060600000,Antique,false
+0601901000,Cuartero,061900000,Capiz,false
+0601902000,Dao,061900000,Capiz,false
+0601903000,Dumalag,061900000,Capiz,false
+0601904000,Dumarao,061900000,Capiz,false
+0601905000,Ivisan,061900000,Capiz,false
+0601906000,Jamindan,061900000,Capiz,false
+0601907000,Ma-Ayon,061900000,Capiz,false
+0601908000,Mambusao,061900000,Capiz,false
+0601909000,Panay,061900000,Capiz,false
+0601910000,Panitan,061900000,Capiz,false
+0601911000,Pilar,061900000,Capiz,false
+0601912000,Pontevedra,061900000,Capiz,false
+0601913000,President Roxas,061900000,Capiz,false
+0601914000,City of Roxas,061900000,Capiz,true
+0601915000,Sapi-An,061900000,Capiz,false
+0601916000,Sigma,061900000,Capiz,false
+0601917000,Tapaz,061900000,Capiz,false
+0603001000,Ajuy,063000000,Iloilo,false
+0603002000,Alimodian,063000000,Iloilo,false
+0603003000,Anilao,063000000,Iloilo,false
+0603004000,Badiangan,063000000,Iloilo,false
+0603005000,Balasan,063000000,Iloilo,false
+0603006000,Banate,063000000,Iloilo,false
+0603007000,Barotac Nuevo,063000000,Iloilo,false
+0603008000,Barotac Viejo,063000000,Iloilo,false
+0603009000,Batad,063000000,Iloilo,false
+0603010000,Bingawan,063000000,Iloilo,false
+0603012000,Cabatuan,063000000,Iloilo,false
+0603013000,Calinog,063000000,Iloilo,false
+0603014000,Carles,063000000,Iloilo,false
+0603015000,Concepcion,063000000,Iloilo,false
+0603016000,Dingle,063000000,Iloilo,false
+0603017000,Dueñas,063000000,Iloilo,false
+0603018000,Dumangas,063000000,Iloilo,false
+0603019000,Estancia,063000000,Iloilo,false
+0603020000,Guimbal,063000000,Iloilo,false
+0603021000,Igbaras,063000000,Iloilo,false
+0603023000,Janiuay,063000000,Iloilo,false
+0603025000,Lambunao,063000000,Iloilo,false
+0603026000,Leganes,063000000,Iloilo,false
+0603027000,Lemery,063000000,Iloilo,false
+0603028000,Leon,063000000,Iloilo,false
+0603029000,Maasin,063000000,Iloilo,false
+0603030000,Miagao,063000000,Iloilo,false
+0603031000,Mina,063000000,Iloilo,false
+0603032000,New Lucena,063000000,Iloilo,false
+0603034000,Oton,063000000,Iloilo,false
+0603035000,City of Passi,063000000,Iloilo,true
+0603036000,Pavia,063000000,Iloilo,false
+0603037000,Pototan,063000000,Iloilo,false
+0603038000,San Dionisio,063000000,Iloilo,false
+0603039000,San Enrique,063000000,Iloilo,false
+0603040000,San Joaquin,063000000,Iloilo,false
+0603041000,San Miguel,063000000,Iloilo,false
+0603042000,San Rafael,063000000,Iloilo,false
+0603043000,Santa Barbara,063000000,Iloilo,false
+0603044000,Sara,063000000,Iloilo,false
+0603045000,Tigbauan,063000000,Iloilo,false
+0603046000,Tubungan,063000000,Iloilo,false
+0603047000,Zarraga,063000000,Iloilo,false
+0604502000,City of Bago,064500000,Negros Occidental,true
+0604503000,Binalbagan,064500000,Negros Occidental,false
+0604504000,City of Cadiz,064500000,Negros Occidental,true
+0604505000,Calatrava,064500000,Negros Occidental,false
+0604506000,Candoni,064500000,Negros Occidental,false
+0604507000,Cauayan,064500000,Negros Occidental,false
+0604508000,Enrique B. Magalona,064500000,Negros Occidental,false
+0604509000,City of Escalante,064500000,Negros Occidental,true
+0604510000,City of Himamaylan,064500000,Negros Occidental,true
+0604511000,Hinigaran,064500000,Negros Occidental,false
+0604512000,Hinoba-An,064500000,Negros Occidental,false
+0604513000,Ilog,064500000,Negros Occidental,false
+0604514000,Isabela,064500000,Negros Occidental,false
+0604515000,City of Kabankalan,064500000,Negros Occidental,true
+0604516000,City of La Carlota,064500000,Negros Occidental,true
+0604517000,La Castellana,064500000,Negros Occidental,false
+0604518000,Manapla,064500000,Negros Occidental,false
+0604519000,Moises Padilla,064500000,Negros Occidental,false
+0604520000,Murcia,064500000,Negros Occidental,false
+0604521000,Pontevedra,064500000,Negros Occidental,false
+0604522000,Pulupandan,064500000,Negros Occidental,false
+0604523000,City of Sagay,064500000,Negros Occidental,true
+0604524000,City of San Carlos,064500000,Negros Occidental,true
+0604525000,San Enrique,064500000,Negros Occidental,false
+0604526000,City of Silay,064500000,Negros Occidental,true
+0604527000,City of Sipalay,064500000,Negros Occidental,true
+0604528000,City of Talisay,064500000,Negros Occidental,true
+0604529000,Toboso,064500000,Negros Occidental,false
+0604530000,Valladolid,064500000,Negros Occidental,false
+0604531000,City of Victorias,064500000,Negros Occidental,true
+0604532000,Salvador Benedicto,064500000,Negros Occidental,false
+0607901000,Buenavista,067900000,Guimaras,false
+0607902000,Jordan,067900000,Guimaras,false
+0607903000,Nueva Valencia,067900000,Guimaras,false
+0607904000,San Lorenzo,067900000,Guimaras,false
+0607905000,Sibunag,067900000,Guimaras,false
+0630200000,City of Bacolod,064500000,Negros Occidental,true
+0631000000,City of Iloilo,063000000,Iloilo,true
+0701201000,Alburquerque,071200000,Bohol,false
+0701202000,Alicia,071200000,Bohol,false
+0701203000,Anda,071200000,Bohol,false
+0701204000,Antequera,071200000,Bohol,false
+0701205000,Baclayon,071200000,Bohol,false
+0701206000,Balilihan,071200000,Bohol,false
+0701207000,Batuan,071200000,Bohol,false
+0701208000,Bilar,071200000,Bohol,false
+0701209000,Buenavista,071200000,Bohol,false
+0701210000,Calape,071200000,Bohol,false
+0701211000,Candijay,071200000,Bohol,false
+0701212000,Carmen,071200000,Bohol,false
+0701213000,Catigbian,071200000,Bohol,false
+0701214000,Clarin,071200000,Bohol,false
+0701215000,Corella,071200000,Bohol,false
+0701216000,Cortes,071200000,Bohol,false
+0701217000,Dagohoy,071200000,Bohol,false
+0701218000,Danao,071200000,Bohol,false
+0701219000,Dauis,071200000,Bohol,false
+0701220000,Dimiao,071200000,Bohol,false
+0701221000,Duero,071200000,Bohol,false
+0701222000,Garcia Hernandez,071200000,Bohol,false
+0701223000,Guindulman,071200000,Bohol,false
+0701224000,Inabanga,071200000,Bohol,false
+0701225000,Jagna,071200000,Bohol,false
+0701226000,Getafe,071200000,Bohol,false
+0701227000,Lila,071200000,Bohol,false
+0701228000,Loay,071200000,Bohol,false
+0701229000,Loboc,071200000,Bohol,false
+0701230000,Loon,071200000,Bohol,false
+0701231000,Mabini,071200000,Bohol,false
+0701232000,Maribojoc,071200000,Bohol,false
+0701233000,Panglao,071200000,Bohol,false
+0701234000,Pilar,071200000,Bohol,false
+0701235000,President Carlos P. Garcia,071200000,Bohol,false
+0701236000,Sagbayan,071200000,Bohol,false
+0701237000,San Isidro,071200000,Bohol,false
+0701238000,San Miguel,071200000,Bohol,false
+0701239000,Sevilla,071200000,Bohol,false
+0701240000,Sierra Bullones,071200000,Bohol,false
+0701241000,Sikatuna,071200000,Bohol,false
+0701242000,City of Tagbilaran,071200000,Bohol,true
+0701243000,Talibon,071200000,Bohol,false
+0701244000,Trinidad,071200000,Bohol,false
+0701245000,Tubigon,071200000,Bohol,false
+0701246000,Ubay,071200000,Bohol,false
+0701247000,Valencia,071200000,Bohol,false
+0701248000,Bien Unido,071200000,Bohol,false
+0702201000,Alcantara,072200000,Cebu,false
+0702202000,Alcoy,072200000,Cebu,false
+0702203000,Alegria,072200000,Cebu,false
+0702204000,Aloguinsan,072200000,Cebu,false
+0702205000,Argao,072200000,Cebu,false
+0702206000,Asturias,072200000,Cebu,false
+0702207000,Badian,072200000,Cebu,false
+0702208000,Balamban,072200000,Cebu,false
+0702209000,Bantayan,072200000,Cebu,false
+0702210000,Barili,072200000,Cebu,false
+0702211000,City of Bogo,072200000,Cebu,true
+0702212000,Boljoon,072200000,Cebu,false
+0702213000,Borbon,072200000,Cebu,false
+0702214000,City of Carcar,072200000,Cebu,true
+0702215000,Carmen,072200000,Cebu,false
+0702216000,Catmon,072200000,Cebu,false
+0702218000,Compostela,072200000,Cebu,false
+0702219000,Consolacion,072200000,Cebu,false
+0702220000,Cordova,072200000,Cebu,false
+0702221000,Daanbantayan,072200000,Cebu,false
+0702222000,Dalaguete,072200000,Cebu,false
+0702223000,Danao City,072200000,Cebu,true
+0702224000,Dumanjug,072200000,Cebu,false
+0702225000,Ginatilan,072200000,Cebu,false
+0702227000,Liloan,072200000,Cebu,false
+0702228000,Madridejos,072200000,Cebu,false
+0702229000,Malabuyoc,072200000,Cebu,false
+0702231000,Medellin,072200000,Cebu,false
+0702232000,Minglanilla,072200000,Cebu,false
+0702233000,Moalboal,072200000,Cebu,false
+0702234000,City of Naga,072200000,Cebu,true
+0702235000,Oslob,072200000,Cebu,false
+0702236000,Pilar,072200000,Cebu,false
+0702237000,Pinamungajan,072200000,Cebu,false
+0702238000,Poro,072200000,Cebu,false
+0702239000,Ronda,072200000,Cebu,false
+0702240000,Samboan,072200000,Cebu,false
+0702241000,San Fernando,072200000,Cebu,false
+0702242000,San Francisco,072200000,Cebu,false
+0702243000,San Remigio,072200000,Cebu,false
+0702244000,Santa Fe,072200000,Cebu,false
+0702245000,Santander,072200000,Cebu,false
+0702246000,Sibonga,072200000,Cebu,false
+0702247000,Sogod,072200000,Cebu,false
+0702248000,Tabogon,072200000,Cebu,false
+0702249000,Tabuelan,072200000,Cebu,false
+0702250000,City of Talisay,072200000,Cebu,true
+0702251000,City of Toledo,072200000,Cebu,true
+0702252000,Tuburan,072200000,Cebu,false
+0702253000,Tudela,072200000,Cebu,false
+0704601000,Amlan,074600000,Negros Oriental,false
+0704602000,Ayungon,074600000,Negros Oriental,false
+0704603000,Bacong,074600000,Negros Oriental,false
+0704604000,City of Bais,074600000,Negros Oriental,true
+0704605000,Basay,074600000,Negros Oriental,false
+0704606000,City of Bayawan,074600000,Negros Oriental,true
+0704607000,Bindoy,074600000,Negros Oriental,false
+0704608000,City of Canlaon,074600000,Negros Oriental,true
+0704609000,Dauin,074600000,Negros Oriental,false
+0704610000,City of Dumaguete,074600000,Negros Oriental,true
+0704611000,City of Guihulngan,074600000,Negros Oriental,true
+0704612000,Jimalalud,074600000,Negros Oriental,false
+0704613000,La Libertad,074600000,Negros Oriental,false
+0704614000,Mabinay,074600000,Negros Oriental,false
+0704615000,Manjuyod,074600000,Negros Oriental,false
+0704616000,Pamplona,074600000,Negros Oriental,false
+0704617000,San Jose,074600000,Negros Oriental,false
+0704618000,Santa Catalina,074600000,Negros Oriental,false
+0704619000,Siaton,074600000,Negros Oriental,false
+0704620000,Sibulan,074600000,Negros Oriental,false
+0704621000,City of Tanjay,074600000,Negros Oriental,true
+0704622000,Tayasan,074600000,Negros Oriental,false
+0704623000,Valencia,074600000,Negros Oriental,false
+0704624000,Vallehermoso,074600000,Negros Oriental,false
+0704625000,Zamboanguita,074600000,Negros Oriental,false
+0706101000,Enrique Villanueva,076100000,Siquijor,false
+0706102000,Larena,076100000,Siquijor,false
+0706103000,Lazi,076100000,Siquijor,false
+0706104000,Maria,076100000,Siquijor,false
+0706105000,San Juan,076100000,Siquijor,false
+0706106000,Siquijor,076100000,Siquijor,false
+0730600000,City of Cebu,072200000,Cebu,true
+0731100000,City of Lapu-Lapu,072200000,Cebu,true
+0731300000,City of Mandaue,072200000,Cebu,true
+0802601000,Arteche,082600000,Eastern Samar,false
+0802602000,Balangiga,082600000,Eastern Samar,false
+0802603000,Balangkayan,082600000,Eastern Samar,false
+0802604000,City of Borongan,082600000,Eastern Samar,true
+0802605000,Can-Avid,082600000,Eastern Samar,false
+0802606000,Dolores,082600000,Eastern Samar,false
+0802607000,General Macarthur,082600000,Eastern Samar,false
+0802608000,Giporlos,082600000,Eastern Samar,false
+0802609000,Guiuan,082600000,Eastern Samar,false
+0802610000,Hernani,082600000,Eastern Samar,false
+0802611000,Jipapad,082600000,Eastern Samar,false
+0802612000,Lawaan,082600000,Eastern Samar,false
+0802613000,Llorente,082600000,Eastern Samar,false
+0802614000,Maslog,082600000,Eastern Samar,false
+0802615000,Maydolong,082600000,Eastern Samar,false
+0802616000,Mercedes,082600000,Eastern Samar,false
+0802617000,Oras,082600000,Eastern Samar,false
+0802618000,Quinapondan,082600000,Eastern Samar,false
+0802619000,Salcedo,082600000,Eastern Samar,false
+0802620000,San Julian,082600000,Eastern Samar,false
+0802621000,San Policarpo,082600000,Eastern Samar,false
+0802622000,Sulat,082600000,Eastern Samar,false
+0802623000,Taft,082600000,Eastern Samar,false
+0803701000,Abuyog,083700000,Leyte,false
+0803702000,Alangalang,083700000,Leyte,false
+0803703000,Albuera,083700000,Leyte,false
+0803705000,Babatngon,083700000,Leyte,false
+0803706000,Barugo,083700000,Leyte,false
+0803707000,Bato,083700000,Leyte,false
+0803708000,City of Baybay,083700000,Leyte,true
+0803710000,Burauen,083700000,Leyte,false
+0803713000,Calubian,083700000,Leyte,false
+0803714000,Capoocan,083700000,Leyte,false
+0803715000,Carigara,083700000,Leyte,false
+0803717000,Dagami,083700000,Leyte,false
+0803718000,Dulag,083700000,Leyte,false
+0803719000,Hilongos,083700000,Leyte,false
+0803720000,Hindang,083700000,Leyte,false
+0803721000,Inopacan,083700000,Leyte,false
+0803722000,Isabel,083700000,Leyte,false
+0803723000,Jaro,083700000,Leyte,false
+0803724000,Javier,083700000,Leyte,false
+0803725000,Julita,083700000,Leyte,false
+0803726000,Kananga,083700000,Leyte,false
+0803728000,La Paz,083700000,Leyte,false
+0803729000,Leyte,083700000,Leyte,false
+0803730000,Macarthur,083700000,Leyte,false
+0803731000,Mahaplag,083700000,Leyte,false
+0803733000,Matag-Ob,083700000,Leyte,false
+0803734000,Matalom,083700000,Leyte,false
+0803735000,Mayorga,083700000,Leyte,false
+0803736000,Merida,083700000,Leyte,false
+0803738000,Ormoc City,083700000,Leyte,true
+0803739000,Palo,083700000,Leyte,false
+0803740000,Palompon,083700000,Leyte,false
+0803741000,Pastrana,083700000,Leyte,false
+0803742000,San Isidro,083700000,Leyte,false
+0803743000,San Miguel,083700000,Leyte,false
+0803744000,Santa Fe,083700000,Leyte,false
+0803745000,Tabango,083700000,Leyte,false
+0803746000,Tabontabon,083700000,Leyte,false
+0803748000,Tanauan,083700000,Leyte,false
+0803749000,Tolosa,083700000,Leyte,false
+0803750000,Tunga,083700000,Leyte,false
+0803751000,Villaba,083700000,Leyte,false
+0804801000,Allen,084800000,Northern Samar,false
+0804802000,Biri,084800000,Northern Samar,false
+0804803000,Bobon,084800000,Northern Samar,false
+0804804000,Capul,084800000,Northern Samar,false
+0804805000,Catarman,084800000,Northern Samar,false
+0804806000,Catubig,084800000,Northern Samar,false
+0804807000,Gamay,084800000,Northern Samar,false
+0804808000,Laoang,084800000,Northern Samar,false
+0804809000,Lapinig,084800000,Northern Samar,false
+0804810000,Las Navas,084800000,Northern Samar,false
+0804811000,Lavezares,084800000,Northern Samar,false
+0804812000,Mapanas,084800000,Northern Samar,false
+0804813000,Mondragon,084800000,Northern Samar,false
+0804814000,Palapag,084800000,Northern Samar,false
+0804815000,Pambujan,084800000,Northern Samar,false
+0804816000,Rosario,084800000,Northern Samar,false
+0804817000,San Antonio,084800000,Northern Samar,false
+0804818000,San Isidro,084800000,Northern Samar,false
+0804819000,San Jose,084800000,Northern Samar,false
+0804820000,San Roque,084800000,Northern Samar,false
+0804821000,San Vicente,084800000,Northern Samar,false
+0804822000,Silvino Lobos,084800000,Northern Samar,false
+0804823000,Victoria,084800000,Northern Samar,false
+0804824000,Lope De Vega,084800000,Northern Samar,false
+0806001000,Almagro,086000000,Samar,false
+0806002000,Basey,086000000,Samar,false
+0806003000,City of Calbayog,086000000,Samar,true
+0806004000,Calbiga,086000000,Samar,false
+0806005000,City of Catbalogan,086000000,Samar,true
+0806006000,Daram,086000000,Samar,false
+0806007000,Gandara,086000000,Samar,false
+0806008000,Hinabangan,086000000,Samar,false
+0806009000,Jiabong,086000000,Samar,false
+0806010000,Marabut,086000000,Samar,false
+0806011000,Matuguinao,086000000,Samar,false
+0806012000,Motiong,086000000,Samar,false
+0806013000,Pinabacdao,086000000,Samar,false
+0806014000,San Jose De Buan,086000000,Samar,false
+0806015000,San Sebastian,086000000,Samar,false
+0806016000,Santa Margarita,086000000,Samar,false
+0806017000,Santa Rita,086000000,Samar,false
+0806018000,Santo Niño,086000000,Samar,false
+0806019000,Talalora,086000000,Samar,false
+0806020000,Tarangnan,086000000,Samar,false
+0806021000,Villareal,086000000,Samar,false
+0806022000,Paranas,086000000,Samar,false
+0806023000,Zumarraga,086000000,Samar,false
+0806024000,Tagapul-An,086000000,Samar,false
+0806025000,San Jorge,086000000,Samar,false
+0806026000,Pagsanghan,086000000,Samar,false
+0806401000,Anahawan,086400000,Southern Leyte,false
+0806402000,Bontoc,086400000,Southern Leyte,false
+0806403000,Hinunangan,086400000,Southern Leyte,false
+0806404000,Hinundayan,086400000,Southern Leyte,false
+0806405000,Libagon,086400000,Southern Leyte,false
+0806406000,Liloan,086400000,Southern Leyte,false
+0806407000,City of Maasin,086400000,Southern Leyte,true
+0806408000,Macrohon,086400000,Southern Leyte,false
+0806409000,Malitbog,086400000,Southern Leyte,false
+0806410000,Padre Burgos,086400000,Southern Leyte,false
+0806411000,Pintuyan,086400000,Southern Leyte,false
+0806412000,Saint Bernard,086400000,Southern Leyte,false
+0806413000,San Francisco,086400000,Southern Leyte,false
+0806414000,San Juan,086400000,Southern Leyte,false
+0806415000,San Ricardo,086400000,Southern Leyte,false
+0806416000,Silago,086400000,Southern Leyte,false
+0806417000,Sogod,086400000,Southern Leyte,false
+0806418000,Tomas Oppus,086400000,Southern Leyte,false
+0806419000,Limasawa,086400000,Southern Leyte,false
+0807801000,Almeria,087800000,Biliran,false
+0807802000,Biliran,087800000,Biliran,false
+0807803000,Cabucgayan,087800000,Biliran,false
+0807804000,Caibiran,087800000,Biliran,false
+0807805000,Culaba,087800000,Biliran,false
+0807806000,Kawayan,087800000,Biliran,false
+0807807000,Maripipi,087800000,Biliran,false
+0807808000,Naval,087800000,Biliran,false
+0831600000,City of Tacloban,083700000,Leyte,true

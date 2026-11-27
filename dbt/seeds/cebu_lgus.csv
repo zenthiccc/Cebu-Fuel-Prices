@@ -1,0 +1,54 @@
+psgc_code,lgu_name,psgc_name,lgu_type,is_huc
+0702201000,Alcantara,Alcantara,municipality,false
+0702202000,Alcoy,Alcoy,municipality,false
+0702203000,Alegria,Alegria,municipality,false
+0702204000,Aloguinsan,Aloguinsan,municipality,false
+0702205000,Argao,Argao,municipality,false
+0702206000,Asturias,Asturias,municipality,false
+0702207000,Badian,Badian,municipality,false
+0702208000,Balamban,Balamban,municipality,false
+0702209000,Bantayan,Bantayan,municipality,false
+0702210000,Barili,Barili,municipality,false
+0702211000,Bogo City,City of Bogo,city,false
+0702212000,Boljoon,Boljoon,municipality,false
+0702213000,Borbon,Borbon,municipality,false
+0702214000,Carcar City,City of Carcar,city,false
+0702215000,Carmen,Carmen,municipality,false
+0702216000,Catmon,Catmon,municipality,false
+0702218000,Compostela,Compostela,municipality,false
+0702219000,Consolacion,Consolacion,municipality,false
+0702220000,Cordova,Cordova,municipality,false
+0702221000,Daanbantayan,Daanbantayan,municipality,false
+0702222000,Dalaguete,Dalaguete,municipality,false
+0702223000,Danao City,Danao City,city,false
+0702224000,Dumanjug,Dumanjug,municipality,false
+0702225000,Ginatilan,Ginatilan,municipality,false
+0702227000,Liloan,Liloan,municipality,false
+0702228000,Madridejos,Madridejos,municipality,false
+0702229000,Malabuyoc,Malabuyoc,municipality,false
+0702231000,Medellin,Medellin,municipality,false
+0702232000,Minglanilla,Minglanilla,municipality,false
+0702233000,Moalboal,Moalboal,municipality,false
+0702234000,Naga City,City of Naga,city,false
+0702235000,Oslob,Oslob,municipality,false
+0702236000,Pilar,Pilar,municipality,false
+0702237000,Pinamungajan,Pinamungajan,municipality,false
+0702238000,Poro,Poro,municipality,false
+0702239000,Ronda,Ronda,municipality,false
+0702240000,Samboan,Samboan,municipality,false
+0702241000,San Fernando,San Fernando,municipality,false
+0702242000,San Francisco,San Francisco,municipality,false
+0702243000,San Remigio,San Remigio,municipality,false
+0702244000,Santa Fe,Santa Fe,municipality,false
+0702245000,Santander,Santander,municipality,false
+0702246000,Sibonga,Sibonga,municipality,false
+0702247000,Sogod,Sogod,municipality,false
+0702248000,Tabogon,Tabogon,municipality,false
+0702249000,Tabuelan,Tabuelan,municipality,false
+0702250000,Talisay City,City of Talisay,city,false
+0702251000,Toledo City,City of Toledo,city,false
+0702252000,Tuburan,Tuburan,municipality,false
+0702253000,Tudela,Tudela,municipality,false
+0730600000,Cebu City,City of Cebu,city,true
+0731100000,Lapu-Lapu City,City of Lapu-Lapu,city,true
+0731300000,Mandaue City,City of Mandaue,city,true
