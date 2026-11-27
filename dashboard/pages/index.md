@@ -11,11 +11,19 @@ Prevailing pump prices in Cebu, by city and municipality, from the Department of
 Latest report: the week of **<Value data={latest} column=week_label />**. Prices are pesos per liter.
 
 ```sql headline
-select w.product, w.common_price, w.change, w.prev_week_start
-from warehouse.week_over_week w
-where w.area_name = 'Cebu City'
-  and w.week_start = (select max(week_start) from warehouse.common_price)
-order by case w.product when 'RON 91' then 1 when 'RON 95' then 2 when 'DIESEL' then 3 else 9 end
+-- Cebu City's latest report with a COMMON price, per product. DOE sometimes gives
+-- no COMMON price there (week of Nov 24, 2026), so this isn't always the latest week.
+select product, common_price, change, week_start
+from warehouse.week_over_week
+where area_name = 'Cebu City'
+qualify row_number() over (partition by product order by week_start desc) = 1
+```
+
+```sql headline_stale
+select string_agg(distinct strftime(week_start, '%B %-d, %Y'), ' and ') as weeks
+from ${headline}
+where product in ('RON 91', 'DIESEL')
+  and week_start < (select max(week_start) from warehouse.common_price)
 ```
 
 ```sql cheapest
@@ -32,6 +40,12 @@ limit 1
 <BigValue data={headline.where(`product = 'DIESEL'`)} value=common_price fmt='"₱"0.00' comparison=change comparisonFmt='"₱"0.00' comparisonTitle="vs last report with a common price" title="Cebu City · Diesel" downIsGood=true />
 <BigValue data={cheapest} value=common_price fmt='"₱"0.00' title="Cheapest RON 91 this week" comparison=area_name comparisonTitle="" />
 </Grid>
+
+{#if headline_stale[0].weeks}
+
+DOE gave no common price for Cebu City in the latest report, so the Cebu City figures above are from the week of <Value data={headline_stale} column=weeks />.
+
+{/if}
 
 ## This week, by city and municipality
 

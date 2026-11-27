@@ -42,6 +42,7 @@ Written 2026-11-27. Every fact under "Source" was checked that day against a liv
   - Some prices print rounded to whole pesos (Excel shrinks numbers in narrow columns): across the archive, every brand value that falls outside its row's OVERALL range is a whole number within ₱0.50 of the bound (918 cases, none farther). Treat whole-peso values as possibly rounded.
   - Typos are kept as printed and flagged downstream: `8,777.05`, `1,073.50`, `87.588`, `69 - ( 74.25)`.
 - **Method:** DOE phones selected stations during the week. These are *prevailing* prices, not every station's price.
+- **Coverage varies a lot week to week.** The Nov 24, 2026 report has 128 Cebu cells (vs 192 a week earlier), only 8 COMMON prices, none for Cebu City, and no Madridejos row. Checked against the PDF: that is what DOE printed, not a parse loss. The dashboard never assumes a place or a COMMON price exists in the latest week.
 - **Cebu rows:** in the sample, Cebu is on page 2 and has 13 cities and municipalities: Bantayan, Bogo City, Carcar City, Cebu City, Daan Bantayan, Danao City, Lapu-Lapu City, Mandaue City, Madridejos, Naga City, San Remigio, Sta. Fe, Talisay City.
   - Lapu-Lapu and Mandaue are independent cities, but DOE lists them under Cebu. Keep them.
   - The page and the list can change from week to week. Across the archive DOE also listed Barili, Catmon, Pinamungajan, Sibonga and Mantalongon (a barangay of Dalaguete, listed as if it were a municipality). Misspellings seen: "SAN REMEGIO", "Lapu-Lpu City", "Mandue City". `dbt/seeds/lgu_aliases.csv` maps these to an `area_name` and the PSGC code of the containing city/municipality.
@@ -132,10 +133,10 @@ Each milestone ends on a check you can run.
    - a "fill-up cost" calculator
    - a data-quality page: files parsed, failures, weeks missing
    *Done when:* it's deployed at a public URL and rebuilt from the warehouse.
-   **Built 2026-11-27, not yet deployed.** All five pages build and were checked in a browser from the local static build (`dashboard/build`). Deploying needs a hosting account; the workflow below targets GitHub Pages. Seen once: a cold load of `/brands/` from Python's `http.server` failed with "Failed to fetch", while in-app navigation to it worked. Check it on the real host.
+   **Done 2026-11-28.** Live at https://zenthiccc.github.io/Cebu-Fuel-Prices/ (GitHub Pages, deployed by the weekly workflow). A cold load of `/brands/` works on Pages; the earlier "Failed to fetch" was the local `http.server` only. The Cebu City headline tiles show the latest report that has a Cebu City COMMON price and say which week when it isn't the latest.
 6. **Schedule.** A GitHub Actions workflow runs weekly (Friday, since the Nov 17–23 report was online by Nov 27) plus on manual trigger. It runs scrape → parse → dbt build → dashboard deploy, and the run fails if any dbt test fails.
    *Done when:* a scheduled run picks up a new week on its own.
-   **Written 2026-11-27, not yet run:** `.github/workflows/weekly.yml` (Fridays 02:00 UTC + manual). It needs a GitHub remote, Pages enabled (source: GitHub Actions), and a first push. CI keeps no raw PDFs: it downloads only new ones, runs `parse --new`, and commits `manifest.csv` + `data/parsed/` back.
+   **Running since 2026-11-28:** `.github/workflows/weekly.yml` (Fridays 02:00 UTC + manual), repo `zenthiccc/Cebu-Fuel-Prices`, Pages source GitHub Actions. The first run (manual) picked up the new Nov 24–30 report on its own and committed it; the *done* check still waits for a **scheduled** run with a new week (first one: Friday 2026-12-04). CI keeps no raw PDFs: it downloads only new ones, runs `parse --new`, and commits `manifest.csv` + `data/parsed/` back.
 7. **README.** Architecture diagram, why DuckDB and not Spark, the parsing gotchas above, screenshots or a GIF, and one result with a number (for example "Cebu City RON 91 rose ₱X since <month>").
    **Done 2026-11-27,** except a GIF. Result used: Cebu City diesel common price ₱55.95 (Feb 24, 2026) → ₱149.50 (Apr 7, 2026), both checked against the PDFs.
 
