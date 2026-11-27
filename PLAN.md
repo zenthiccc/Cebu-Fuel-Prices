@@ -138,7 +138,7 @@ Each milestone ends on a check you can run.
    *Done when:* a scheduled run picks up a new week on its own.
    **Running since 2026-11-28:** `.github/workflows/weekly.yml` (Fridays 02:00 UTC + manual), repo `zenthiccc/Cebu-Fuel-Prices`, Pages source GitHub Actions. The first run (manual) picked up the new Nov 24–30 report on its own and committed it; the *done* check still waits for a **scheduled** run with a new week (first one: Friday 2026-12-04). CI keeps no raw PDFs: it downloads only new ones, runs `parse --new`, and commits `manifest.csv` + `data/parsed/` back. A new report that fails to parse still gets committed and deployed, then the last job (`new-reports-parsed`) fails the run so it gets noticed the same week.
 7. **README.** Architecture diagram, why DuckDB and not Spark, the parsing gotchas above, screenshots or a GIF, and one result with a number (for example "Cebu City RON 91 rose ₱X since <month>").
-   **Done 2026-11-27,** except a GIF. Result used: Cebu City diesel common price ₱55.95 (Feb 24, 2026) → ₱149.50 (Apr 7, 2026), both checked against the PDFs.
+   **Done 2026-11-27;** GIF added 2026-11-28 (`docs/screenshots/tour.gif`, from the live site). Result used: Cebu City diesel common price ₱55.95 (Feb 24, 2026) → ₱149.50 (Apr 7, 2026), both checked against the PDFs.
 
 ## Rules for collecting the data
 - Fetch politely: at most one index crawl per run, about 1 request per second, and a plain, honest User-Agent naming the project. Never download a file the manifest already has.

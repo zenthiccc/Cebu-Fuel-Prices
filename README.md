@@ -6,7 +6,7 @@ Weekly pump prices across Cebu, by city/municipality, product and brand, parsed 
 
 **One result:** Cebu City's diesel common price went from **₱55.95/L in the week of Feb 24, 2026 to ₱149.50/L in the week of Apr 7, 2026**: up ₱93.55 (+167%) in six weeks, then back under ₱80 by mid-May. Both figures are from DOE's own PDFs and were checked by hand against them.
 
-[![Dashboard home](docs/screenshots/home.jpg)](https://zenthiccc.github.io/Cebu-Fuel-Prices/)
+[![A tour of the dashboard: this week, price history, brand spread, fill-up cost and data quality](docs/screenshots/tour.gif)](https://zenthiccc.github.io/Cebu-Fuel-Prices/)
 
 ## Architecture
 
