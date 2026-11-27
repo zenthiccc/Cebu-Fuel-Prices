@@ -48,6 +48,7 @@ select
     f.product,
     strftime(f.week_start, '%b %Y') as "first report",
     f.common_price as "then",
+    strftime(l.week_start, '%b %Y') as "latest report",
     l.common_price as "latest",
     l.common_price - f.common_price as "change"
 from s f join s l on l.product = f.product and l.last_n = 1
@@ -57,10 +58,13 @@ order by f.product
 
 ## Change since the first parsed report
 
+Each product's first and latest report with a DOE common price for this place. DOE doesn't give one every week, so "latest" can be months old for the less common grades.
+
 <DataTable data={change_since}>
   <Column id=product />
   <Column id="first report" />
   <Column id="then" fmt='"₱"0.00' />
+  <Column id="latest report" />
   <Column id="latest" fmt='"₱"0.00' />
   <Column id="change" fmt='"₱"0.00' contentType=delta downIsGood=true />
 </DataTable>

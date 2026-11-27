@@ -78,6 +78,27 @@ order by 1
   <Column id="Kerosene" fmt='"₱"0.00' />
 </DataTable>
 
+```sql not_listed
+-- Places DOE listed in any of the previous 8 reports but not in the latest one.
+with weeks as (
+    select distinct week_start from warehouse.common_price order by week_start desc limit 9
+),
+latest as (select max(week_start) as week_start from weeks)
+select string_agg(distinct area_name, ', ' order by area_name) as places
+from warehouse.common_price
+where week_start in (select week_start from weeks)
+  and week_start < (select week_start from latest)
+  and area_name not in (
+      select area_name from warehouse.common_price where week_start = (select week_start from latest)
+  )
+```
+
+{#if not_listed[0].places}
+
+Not in this report, though DOE listed them in recent weeks: <Value data={not_listed} column=places />.
+
+{/if}
+
 ## Price ranges this week
 
 The lowest and highest prices DOE found per product, across every station it called in each place.
