@@ -1,0 +1,14 @@
+data/raw/
+*.duckdb
+*.duckdb.wal
+.venv/
+__pycache__/
+.pytest_cache/
+dbt/target/
+dbt/logs/
+dashboard/node_modules/
+dashboard/.evidence/
+.env
+.DS_Store
+dbt/.user.yml
+dashboard/build/
