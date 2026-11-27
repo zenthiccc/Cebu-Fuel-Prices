@@ -12,7 +12,7 @@ Weekly pump prices across Cebu, by city/municipality, product and brand, parsed 
 
 ```mermaid
 flowchart LR
-    idx["DOE index page<br/>(430 report links, 2018–)"] -->|scrape_index.py| man[(manifest.csv<br/>one row per file)]
+    idx["DOE index page<br/>(431 report links, 2018–)"] -->|scrape_index.py| man[(manifest.csv<br/>one row per file)]
     idx -->|download.py<br/>1 req/s, once per file| raw["data/raw/*.pdf<br/>(not in git)"]
     raw -->|parse_pdf.py<br/>pdfplumber, by position| cells["data/parsed/&lt;sha256&gt;.csv<br/>Cebu cells, in git"]
     man --> load
@@ -21,11 +21,11 @@ flowchart LR
     marts -->|export| dash["Evidence.dev<br/>static site"]
 ```
 
-A scheduled GitHub Actions run (`.github/workflows/weekly.yml`, Fridays) does scrape → parse new → load → `dbt build` → commit new data → dashboard build → GitHub Pages. Any failing dbt test fails the run.
+A scheduled GitHub Actions run (`.github/workflows/weekly.yml`, Fridays) does scrape → parse new → load → `dbt build` → commit new data → dashboard build → GitHub Pages. Any failing dbt test fails the run, and so does a new report that doesn't parse (after its data is committed and the dashboard deployed).
 
 ## Why DuckDB, not Spark
 
-The whole dataset is about 47,000 Cebu price cells from 189 reports, growing by about 250 cells a week. That fits in memory on any laptop many times over. DuckDB runs in-process, needs no cluster, reads CSV and Parquet directly, and dbt supports it through `dbt-duckdb`. Spark would add a JVM, a cluster model and minutes of startup to queries that finish in milliseconds. The hard part of this project is getting correct numbers out of PDFs, not data volume.
+The whole dataset is about 47,000 Cebu price cells from 190 reports, growing by 130 to 250 cells a week. That fits in memory on any laptop many times over. DuckDB runs in-process, needs no cluster, reads CSV and Parquet directly, and dbt supports it through `dbt-duckdb`. Spark would add a JVM, a cluster model and minutes of startup to queries that finish in milliseconds. The hard part of this project is getting correct numbers out of PDFs, not data volume.
 
 ## What makes the PDFs hard
 
@@ -41,8 +41,8 @@ How do we know the output is right? Each fixture's expected CSV was cross-checke
 
 ## Data coverage
 
-- **Oldest report on DOE's index:** the week of **April 3, 2018** (430 weekly reports, 2018-04-03 to 2026-11-17, checked 2026-11-27).
-- **Parsed:** 189 reports. Every week from February 21, 2023 on (one scanned week in November 2023 aside), plus four weeks in 2019–2021. Earlier reports are scanned images, and this project doesn't trust OCR'd digits, so they are recorded as failed with that reason in `manifest.csv` and on the dashboard's data-quality page.
+- **Oldest report on DOE's index:** the week of **April 3, 2018** (431 weekly reports, 2018-04-03 to 2026-11-24, as of 2026-11-28; the dashboard's [data-quality page](https://zenthiccc.github.io/Cebu-Fuel-Prices/data-quality/) has the current count).
+- **Parsed:** 190 reports. Every week from February 21, 2023 on (one scanned week in November 2023 aside), plus four weeks in 2019–2021. Earlier reports are scanned images, and this project doesn't trust OCR'd digits, so they are recorded as failed with that reason in `manifest.csv` and on the dashboard's data-quality page.
 - Prices are DOE's *prevailing* prices: what most of the stations it phoned were charging, not every station's price.
 
 | | |
