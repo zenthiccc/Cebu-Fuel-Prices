@@ -1,0 +1,8 @@
+product,product_group,sort_order
+RON 100,gasoline,1
+RON 97,gasoline,2
+RON 95,gasoline,3
+RON 91,gasoline,4
+DIESEL,diesel,5
+DIESEL PLUS,diesel,6
+KEROSENE,kerosene,7

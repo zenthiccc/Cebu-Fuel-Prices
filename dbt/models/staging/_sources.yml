@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Loaded by `uv run python -m ingest.cli load` (full refresh).
+    tables:
+      - name: files
+        description: manifest.csv, one row per downloaded report.
+        columns:
+          - name: file_id
+            description: sha256 of the file.
+            data_tests: [not_null, unique]
+      - name: price_cells
+        description: One row per non-empty Cebu cell, as parsed (ingest/parse_pdf.py).
+        columns:
+          - name: file_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: "source('raw', 'files')"
+                    field: file_id

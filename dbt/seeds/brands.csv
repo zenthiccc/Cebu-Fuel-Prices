@@ -1,0 +1,11 @@
+brand,brand_key,brand_name,note
+PETRON,PETRON,Petron,
+SHELL,SHELL,Shell,
+CALTEX,CALTEX,Caltex,
+PHOENIX,PHOENIX,Phoenix,
+TOTAL,TOTAL,TotalEnergies,"DOE's column TOTAL is the brand, not a sum"
+FLYING V,FLYING V,Flying V,
+SEAOIL,SEAOIL,Seaoil,
+PTT,PTT_JETTI,PTT / Jetti,"DOE headed this column PTT until March 2026 and JETTI after, in the same position; one series here"
+JETTI,PTT_JETTI,PTT / Jetti,"DOE headed this column PTT until March 2026 and JETTI after, in the same position; one series here"
+INDEPENDENT,INDEPENDENT,Independent,stations of no listed brand

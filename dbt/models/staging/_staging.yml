@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: stg_files
+    columns:
+      - name: file_id
+        data_tests: [not_null, unique]
+      - name: week_start
+        data_tests: [not_null, unique]
+      - name: parse_status
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [ok, failed, no_cebu]}}
+      - name: parse_note
+        description: Required for failures, so nothing is skipped silently.
+        data_tests:
+          - not_null:
+              config: {where: "parse_status = 'failed'"}
+
+  - name: stg_price_cells
+    columns:
+      - name: week_start
+        data_tests: [not_null]
+      - name: area
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_areas'), field: area_name}}
+      - name: product
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('products'), field: product}}
+      - name: brand_key
+        data_tests:
+          - not_null:
+              config: {where: "cell_type = 'brand'"}
+
+  - name: stg_areas
+    columns:
+      - name: area_name
+        data_tests: [not_null, unique]
+      - name: psgc_code
+        data_tests: [not_null]

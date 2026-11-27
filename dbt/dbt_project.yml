@@ -1,0 +1,44 @@
+name: cebu_fuel
+version: "1.0.0"
+profile: cebu_fuel
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Plausible pump prices, pesos per liter. The top is above the March-April 2026
+  # spike (diesel and kerosene reached P164); anything outside is a typo in the source.
+  price_floor: 30
+  price_ceiling: 200
+  # Parsed weeks are continuous from here on (earlier reports are scans).
+  continuous_since: "2023-02-21"
+
+models:
+  cebu_fuel:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  cebu_fuel:
+    +schema: seeds
+    cebu_lgus:
+      +column_types: {psgc_code: varchar, lgu_name: varchar, psgc_name: varchar, lgu_type: varchar, is_huc: boolean}
+    lgu_aliases:
+      +column_types: {alias: varchar, area_name: varchar, psgc_code: varchar, note: varchar}
+    visayas_lgus:
+      +column_types: {psgc_code: varchar, psgc_name: varchar, province_code: varchar, province_name: varchar, is_city: boolean}
+    products:
+      +column_types: {product: varchar, product_group: varchar, sort_order: integer}
+    brands:
+      +column_types: {brand: varchar, brand_key: varchar, brand_name: varchar, note: varchar}

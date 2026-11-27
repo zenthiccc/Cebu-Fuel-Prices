@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: dim_area
+    description: Places DOE reports on in Cebu, with PSGC codes (2023 PSGC, via the PSGC API mirror).
+    columns:
+      - name: area_name
+        data_tests: [not_null, unique]
+      - name: psgc_code
+        data_tests: [not_null]
+
+  - name: dim_product
+    columns:
+      - name: product
+        data_tests: [not_null, unique]
+
+  - name: dim_brand
+    columns:
+      - name: brand_key
+        data_tests: [not_null, unique]
+
+  - name: dim_week
+    columns:
+      - name: week_start
+        data_tests: [not_null, unique]
+
+  - name: fct_weekly_price
+    description: Prevailing price range per week, area, product and brand.
+    data_tests:
+      - unique_combination: {arguments: {columns: [week_start, area_name, product, brand_key]}}
+      - expression_is_true: {arguments: {expression: "price_min is null or price_max is null or price_min <= price_max"}}
+      - expression_is_true:
+          arguments:
+            expression: "coalesce(price_min, price_max) between {{ var('price_floor') }} and {{ var('price_ceiling') }} and coalesce(price_max, price_min) between {{ var('price_floor') }} and {{ var('price_ceiling') }}"
+    columns:
+      - name: week_start
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_week'), field: week_start}}
+      - name: area_name
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_area'), field: area_name}}
+      - name: product
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_product'), field: product}}
+      - name: brand_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_brand'), field: brand_key}}
+      - name: price_mid
+        data_tests: [not_null]
+
+  - name: fct_weekly_common_price
+    data_tests:
+      - unique_combination: {arguments: {columns: [week_start, area_name, product]}}
+      - expression_is_true: {arguments: {expression: "overall_min is null or overall_max is null or overall_min <= overall_max"}}
+    columns:
+      - name: week_start
+        data_tests: [not_null]
+      - name: area_name
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_area'), field: area_name}}
+
+  - name: fct_week_over_week
+    data_tests:
+      - unique_combination: {arguments: {columns: [week_start, area_name, product]}}
+      - expression_is_true: {arguments: {expression: "weeks_since_prev >= 1"}}
+
+  - name: fct_brand_spread
+    data_tests:
+      - unique_combination: {arguments: {columns: [week_start, area_name, product]}}
+      - expression_is_true: {arguments: {expression: "spread >= 0 and n_brands >= 2"}}

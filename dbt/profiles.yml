@@ -1,0 +1,8 @@
+cebu_fuel:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      # Relative to the dbt/ directory; override with WAREHOUSE_PATH.
+      path: "{{ env_var('WAREHOUSE_PATH', '../data/warehouse.duckdb') }}"
+      threads: 4
