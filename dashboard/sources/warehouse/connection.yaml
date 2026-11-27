@@ -1,0 +1,6 @@
+name: warehouse
+type: duckdb
+options:
+  # The marts, copied by `uv run python -m ingest.cli export` in a storage format
+  # Evidence's DuckDB can read. The path is relative to this folder.
+  filename: ../../../data/dashboard.duckdb
