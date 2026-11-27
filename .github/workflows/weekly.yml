@@ -1,0 +1,78 @@
+name: weekly
+
+on:
+  schedule:
+    # Fridays 02:00 UTC (10:00 in Cebu). The Nov 17-23, 2026 report was online by Nov 27.
+    - cron: "0 2 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: write  # commit new manifest rows and parsed cells
+  pages: write
+  id-token: write
+
+concurrency:
+  group: weekly
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+
+      - run: uv sync --frozen
+
+      - name: Tests
+        run: uv run pytest -q
+
+      - name: Scrape (downloads only reports the manifest doesn't have)
+        run: uv run python -m ingest.cli scrape
+
+      - name: Parse new reports
+        run: uv run python -m ingest.cli parse --new
+
+      - name: Load and build the warehouse (fails on any dbt test failure)
+        run: |
+          uv run python -m ingest.cli load
+          cd dbt && uv run dbt build --profiles-dir .
+
+      - name: Commit new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.csv data/parsed
+          if git diff --cached --quiet; then
+            echo "no new reports"
+          else
+            git commit -m "data: add $(git diff --cached --name-only data/parsed | wc -l | tr -d ' ') parsed report(s)"
+            git push
+          fi
+
+      - name: Build the dashboard
+        run: |
+          uv run python -m ingest.cli export
+          cd dashboard
+          npm ci
+          # GitHub Pages serves a project site under /<repo name>.
+          sed -i "s|basePath: \"\"|basePath: \"/${GITHUB_REPOSITORY#*/}\"|" evidence.config.yaml
+          npm run sources
+          npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dashboard/build
+
+  deploy:
+    needs: pipeline
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
