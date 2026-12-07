@@ -39,6 +39,7 @@ CASES = [
     ("doe_visayas_2026-05-19.pdf", "expected_2026-05-19_cebu.csv", LGU_JETTI, 14),  # scrambled COMMON header, "row col" helpers
     ("doe_visayas_2026-05-26.pdf", "expected_2026-05-26_cebu.csv", LGU_JETTI, 14),  # Cebu span solved locally
     ("doe_visayas_2026-06-30.pdf", "expected_2026-06-30_cebu.csv", LGU_JETTI, 13),  # Talisay City next to Biliran
+    ("doe_visayas_2026-12-01.pdf", "expected_2026-12-01_cebu.csv", LGU_JETTI, 12),  # labels sharing letters across pages
 ]
 
 
@@ -67,6 +68,16 @@ def test_known_value_2026_11_17():
     # A stray "Aklan" label prints on every page; it must never become a province of Cebu rows.
     assert {c.province for c in result.cells} == {"Cebu"}
     assert "Bohol" in result.provinces and result.provinces.count("Aklan") == 1
+
+
+def test_shared_letters_are_not_strays_2026_12_01():
+    # "Cebu City" (page 2) and "Catarman" (page 3) start with a "C" at the same spot, as do
+    # the "a"s of "Mandaue City" and "Bacolod City". Those letters must not be dropped as strays.
+    path = FIXTURES / "doe_visayas_2026-12-01.pdf"
+    if not path.exists():
+        pytest.skip("fixture pdf missing")
+    lgus = {c.lgu for c in parse_pdf(path).cells}
+    assert {"Cebu City", "Mandaue City"} <= lgus
 
 
 @pytest.mark.parametrize("text,expected", [

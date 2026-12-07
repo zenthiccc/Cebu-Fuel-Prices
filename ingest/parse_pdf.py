@@ -434,16 +434,17 @@ def _read_page(page, stray: set[tuple], prev: _Columns | None = None) -> _Page:
     return pg
 
 
-def _label_char_keys(page) -> set[tuple]:
+def _label_chars(page) -> list[dict]:
+    """Characters in the label columns (province and city) below the header."""
     found = _find_header(page, page.extract_words())
     if found is None:
-        return set()
+        return []
     header, bottom = found
     try:
         x1 = _columns(page, header).right("LGU")
     except LayoutError:
-        return set()  # e.g. a continuation page without the AREA sub-header; _read_page decides
-    return {_char_key(c) for c in page.chars if _cy(c) > bottom and _cx(c) < x1}
+        return []  # e.g. a continuation page without the AREA sub-header; _read_page decides
+    return [c for c in page.chars if _cy(c) > bottom and _cx(c) < x1]
 
 
 # Rows inside the table that aren't data: "REGION VII", a repeated "Province Cities"
@@ -571,16 +572,35 @@ def _stray_keys(pdf: pdfplumber.PDF) -> set[tuple]:
 
     Real labels differ from page to page, so a character at identical coordinates
     on every page after the first is a reprint. With only two pages, compare to page 1.
+
+    Two different labels can still share letters at the same spot ("Cebu City" on
+    page 2, "Catarman" on page 3 share the "C"). Such letters run on into the rest
+    of their label on every page, while a stray, even one overprinting a real label,
+    stands free at both ends on at least one page. Runs that never do are kept.
     """
-    later = [_label_char_keys(p) for p in pdf.pages[1:]]
-    if not later:
+    pages = [_label_chars(p) for p in pdf.pages[1:]]
+    if not pages:
         return set()
-    if len(later) == 1:
-        return later[0] & _label_char_keys(pdf.pages[0])
-    keys = later[0]
-    for k in later[1:]:
-        keys &= k
-    return keys
+    if len(pages) == 1:
+        pages.append(_label_chars(pdf.pages[0]))
+    keys = set.intersection(*({_char_key(c) for c in chars} for chars in pages))
+    if not keys:
+        return set()
+    glue = 0.5
+    runs: list[list[dict]] = []
+    for c in sorted((c for c in pages[0] if _char_key(c) in keys), key=lambda c: (round(c["top"], 1), c["x0"])):
+        last = runs[-1][-1] if runs else None
+        if last is not None and round(last["top"], 1) == round(c["top"], 1) and c["x0"] <= last["x1"] + glue:
+            runs[-1].append(c)
+        else:
+            runs.append([c])
+
+    def free(run: list[dict], chars: list[dict]) -> bool:
+        x0, x1, top = run[0]["x0"], max(c["x1"] for c in run), run[0]["top"]
+        return not any(_char_key(c) not in keys and abs(c["top"] - top) < glue
+                       and (abs(c["x1"] - x0) < glue or abs(c["x0"] - x1) < glue) for c in chars)
+
+    return {_char_key(c) for run in runs if any(free(run, chars) for chars in pages) for c in run}
 
 
 def _monitoring_period(pdf: pdfplumber.PDF) -> str | None:
