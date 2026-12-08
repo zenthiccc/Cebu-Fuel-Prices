@@ -5,6 +5,17 @@ on:
     # Fridays 02:00 UTC (10:00 in Cebu). The Nov 17-23, 2026 report was online by Nov 27.
     - cron: "0 2 * * 5"
   workflow_dispatch:
+  # Rebuild when a fix or re-parsed data lands between Fridays. The bot's own data
+  # commits are pushed with GITHUB_TOKEN, which starts no workflow, so this can't loop.
+  push:
+    branches: [main]
+    paths:
+      - "manifest.csv"
+      - "data/parsed/**"
+      - "ingest/**"
+      - "dbt/**"
+      - "dashboard/**"
+      - ".github/workflows/weekly.yml"
 
 permissions:
   contents: write  # commit new manifest rows and parsed cells
