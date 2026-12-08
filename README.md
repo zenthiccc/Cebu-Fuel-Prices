@@ -12,14 +12,60 @@ Weekly pump prices across Cebu, by city/municipality, product and brand, parsed 
 
 ```mermaid
 flowchart LR
-    idx["DOE index page<br/>(431 report links, 2018–)"] -->|scrape_index.py| man[(manifest.csv<br/>one row per file)]
-    idx -->|download.py<br/>1 req/s, once per file| raw["data/raw/*.pdf<br/>(not in git)"]
-    raw -->|parse_pdf.py<br/>pdfplumber, by position| cells["data/parsed/&lt;sha256&gt;.csv<br/>Cebu cells, in git"]
-    man --> load
-    cells --> load["load.py"] --> wh[("DuckDB<br/>raw schema")]
-    wh -->|dbt build<br/>seeds, models, 51 tests| marts[("staging → marts<br/>fct_weekly_price, fct_brand_spread, ...")]
-    marts -->|export| dash["Evidence.dev<br/>static site"]
+    subgraph SRC["Source: DOE website"]
+        idx["Index page<br/>431 report links, 2018–"]
+        pdf["Weekly PDFs"]
+    end
+
+    subgraph EXTRACT["E · Extract (ingest/, Python)"]
+        scrape["scrape_index.py<br/>find report links"]
+        download["download.py<br/>1 req/s, each file once"]
+        parse["parse_pdf.py<br/>pdfplumber, by position<br/>keeps Cebu cells only"]
+    end
+
+    subgraph LAKE["Data lake: plain files"]
+        man[("manifest.csv<br/>one row per file · in git")]
+        raw[("data/raw/*.pdf<br/>original PDFs · not in git")]
+        cells[("data/parsed/&lt;sha256&gt;.csv<br/>price cells as text + numbers · in git")]
+    end
+
+    subgraph WH["Data warehouse: data/warehouse.duckdb"]
+        rawdb[("raw schema<br/>files, price_cells")]
+        seeds[("seeds<br/>LGUs, aliases, brands, products")]
+        stg["staging (views)<br/>stg_files, stg_price_cells, stg_areas"]
+        int["intermediate (views)<br/>int_price_cells_valid"]
+        marts[("marts (tables)<br/>fct_weekly_price, fct_weekly_common_price,<br/>fct_week_over_week, fct_brand_spread,<br/>dim_*, dq_cell_issues")]
+    end
+
+    subgraph SERVE["Serving: dashboard/"]
+        dashdb[("data/dashboard.duckdb<br/>copy of the marts, DuckDB 1.x format")]
+        evidence["Evidence.dev static site<br/>→ GitHub Pages"]
+    end
+
+    idx --> scrape -->|new links| man
+    man -->|URLs not yet downloaded| download
+    pdf --> download --> raw --> parse --> cells
+    parse -->|parse_status| man
+    man & cells -->|"L · Load: load.py"| rawdb
+    rawdb -->|"T · Transform: dbt build"| stg
+    seeds --> stg
+    stg --> int --> marts
+    seeds --> marts
+    marts -->|"export (ingest.cli export)"| dashdb --> evidence
 ```
+
+It's ELT, not ETL: Python only gets the numbers out of the PDFs and lands them as files. All cleaning, joining and testing happens inside the warehouse with dbt.
+
+| Part | What it does | Where it lives |
+|---|---|---|
+| **E · Extract** | Scrape the index, download new PDFs, parse each PDF into price cells (Cebu only, raw text kept) | `ingest/scrape_index.py`, `download.py`, `parse_pdf.py` |
+| **Data lake** | Untransformed files: the original PDFs, the parsed cells, and the manifest of every file seen | `data/raw/` (not in git), `data/parsed/`, `manifest.csv` |
+| **L · Load** | Replace the `raw` schema with the manifest and the parsed cells, as is | `ingest/load.py` → `raw.files`, `raw.price_cells` |
+| **Data warehouse** | DuckDB file with the layers `raw` → `staging` → `intermediate` → `marts`, plus `seeds` | `data/warehouse.duckdb` (not in git) |
+| **T · Transform** | dbt models: canonical names and PSGC codes, typed week dates, out-of-range prices flagged and kept out of the marts, facts and dimensions, 51 tests | `dbt/models/`, `dbt/seeds/`, `dbt/tests/` |
+| **Serving** | The marts copied to a file Evidence's older DuckDB can read, then SQL + Markdown pages built into a static site | `data/dashboard.duckdb`, `dashboard/` |
+
+"Data lake" here means a folder of files, not cloud object storage. It plays the same part: the untouched source files kept beside the data parsed from them, so the warehouse can be rebuilt from them at any time.
 
 A scheduled GitHub Actions run (`.github/workflows/weekly.yml`, Fridays) does scrape → parse new → load → `dbt build` → commit new data → dashboard build → GitHub Pages. Any failing dbt test fails the run, and so does a new report that doesn't parse (after its data is committed and the dashboard deployed).
 
