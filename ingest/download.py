@@ -9,16 +9,23 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import json
+import re
 import time
+from io import BytesIO
 from dataclasses import dataclass, field
 
 import httpx
+import pdfplumber
 
 from . import USER_AGENT
 from .manifest import RAW_DIR, ROOT, ManifestRow, read_manifest, write_manifest
 from .scrape_index import INDEX_URL, IndexEntry, parse_index
 
 REQUEST_INTERVAL_S = 1.0
+MAX_BYTES = 32 * 1024 * 1024
+HOSTS = {"doe.gov.ph", "prod-cms.doe.gov.ph", "d24qbtp4vooyzi.cloudfront.net"}
+ALIASES = ROOT / "data" / "report_aliases.json"
 
 
 class Blocked(RuntimeError):
@@ -48,33 +55,66 @@ def sniff_type(data: bytes) -> str:
     return "unknown"
 
 
-def _check_blocked(resp: httpx.Response) -> None:
-    if resp.status_code in (401, 403, 429):
-        raise Blocked(f"HTTP {resp.status_code} from {resp.url}")
-    head = resp.content[:20000].lower()
-    if sniff_type(resp.content) == "html" and (b"captcha" in head or b"sign in" in head or b"login" in head):
-        raise Blocked(f"captcha or login page at {resp.url}")
+def _check_blocked(head: bytes, url: httpx.URL) -> None:
+    if head.startswith(b"%PDF"):
+        return
+    if re.search(rb"""captcha|\b(?:sign|log)[\s-]*in\b|type\s*=\s*["']?password\b""", head, re.I):
+        raise Blocked(f"captcha or login page at {url}")
+
+
+def _pdf_error(data: bytes) -> str | None:
+    """Check document structure without requiring text or a recognized DOE layout."""
+    if not data.startswith(b"%PDF-") or b"%%EOF" not in data[-1024:]:
+        return f"incomplete or non-PDF response ({sniff_type(data)})"
+    try:
+        with pdfplumber.open(BytesIO(data)) as pdf:
+            if not pdf.pages:
+                return "PDF contains no pages"
+    except Exception as exc:
+        # PDF readers can raise several exception types for damaged objects.
+        return f"unreadable PDF ({type(exc).__name__}): {exc}"
+    return None
 
 
 class PoliteClient:
-    def __init__(self) -> None:
+    def __init__(self, transport: httpx.BaseTransport | None = None) -> None:
         self._client = httpx.Client(
-            headers={"User-Agent": USER_AGENT},
-            follow_redirects=True,
+            headers={"User-Agent": USER_AGENT, "Accept-Encoding": "identity"},
+            transport=transport,
             timeout=httpx.Timeout(60.0, connect=20.0),
         )
         self._last = 0.0
 
     def get(self, url: str) -> httpx.Response:
-        wait = self._last + REQUEST_INTERVAL_S - time.monotonic()
-        if wait > 0:
-            time.sleep(wait)
-        try:
-            resp = self._client.get(url)
-        finally:
+        target = httpx.URL(url)
+        for _ in range(6):
+            if (target.scheme != "https" or target.host not in HOSTS
+                    or target.port is not None or target.userinfo):
+                raise httpx.RequestError(f"unapproved report destination: {target.host}")
+            wait = self._last + REQUEST_INTERVAL_S - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
             self._last = time.monotonic()
-        _check_blocked(resp)
-        return resp
+            with self._client.stream("GET", target) as resp:
+                if resp.status_code in (401, 403, 429):
+                    raise Blocked(f"HTTP {resp.status_code} from {target}")
+                body = bytearray()
+                for chunk in resp.iter_bytes(chunk_size=65536):
+                    if len(body) < 65536:
+                        _check_blocked(bytes(body) + chunk, target)
+                    if resp.status_code != 200:
+                        break  # only inspect the first chunk of errors and redirects
+                    if len(body) + len(chunk) > MAX_BYTES:
+                        raise httpx.RequestError("response exceeds size limit")
+                    body.extend(chunk)
+                if resp.has_redirect_location:
+                    target = target.join(resp.headers["location"])
+                    continue
+                resp.raise_for_status()
+                if resp.status_code != 200:
+                    raise httpx.RequestError(f"unexpected HTTP {resp.status_code}")
+                return httpx.Response(200, content=bytes(body), request=resp.request)
+        raise httpx.TooManyRedirects("too many report redirects")
 
     def close(self) -> None:
         self._client.close()
@@ -94,13 +134,19 @@ def sync(limit: int | None = None) -> DownloadReport:
     rows = read_manifest()
     known_urls = {r.source_url for r in rows}
     known_shas = {r.file_id for r in rows}
+    aliases = json.loads(ALIASES.read_text()) if ALIASES.exists() else {}
+    known_urls.update(url for url, sha in aliases.items() if sha in known_shas)
     report = DownloadReport()
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     client = PoliteClient()
     try:
         entries = fetch_index(client)
         report.listed = len(entries)
-        todo = [e for e in entries if e.url not in known_urls]
+        todo = []
+        for entry in entries:
+            if entry.url not in known_urls:
+                todo.append(entry)
+                known_urls.add(entry.url)
         report.already_have = len(entries) - len(todo)
         if limit is not None:
             todo = todo[:limit]
@@ -109,15 +155,16 @@ def sync(limit: int | None = None) -> DownloadReport:
             try:
                 resp = client.get(e.url)
                 resp.raise_for_status()
-            except Blocked:
-                write_manifest(rows)
-                raise
-            except httpx.HTTPError as exc:
+            except (httpx.HTTPError, httpx.InvalidURL) as exc:
                 report.failed.append((e.url, f"{type(exc).__name__}: {exc}"))
                 continue
             data = resp.content
+            if error := _pdf_error(data):
+                report.failed.append((e.url, error))
+                continue
             sha = hashlib.sha256(data).hexdigest()
             if sha in known_shas:
+                aliases[e.url] = sha
                 report.duplicates.append((e.url, sha))
                 continue
             ftype = sniff_type(data)
@@ -137,7 +184,6 @@ def sync(limit: int | None = None) -> DownloadReport:
                 raw_path=str(path.relative_to(ROOT)),
             )
             rows.append(row)
-            known_urls.add(e.url)
             known_shas.add(sha)
             report.downloaded.append(row)
             if i % 25 == 0:
@@ -146,4 +192,8 @@ def sync(limit: int | None = None) -> DownloadReport:
     finally:
         client.close()
         write_manifest(rows)
+        if report.duplicates:
+            tmp = ALIASES.with_suffix(".tmp")
+            tmp.write_text(json.dumps(aliases, indent=2, sort_keys=True) + "\n")
+            tmp.replace(ALIASES)
     return report

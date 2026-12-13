@@ -21,6 +21,8 @@ def cmd_scrape(args: argparse.Namespace) -> int:
         print(f"  duplicate of {sha[:12]}: {url}")
     for url, reason in rep.failed:
         print(f"  FAILED {url}: {reason}")
+    if rep.failed and (rep.downloaded or rep.duplicates):
+        return 3  # CI can preserve partial progress before failing the run.
     return 1 if rep.failed else 0
 
 
