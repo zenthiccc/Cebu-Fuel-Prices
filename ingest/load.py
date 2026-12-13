@@ -33,6 +33,7 @@ def load(warehouse: Path = WAREHOUSE) -> dict[str, int]:
     warehouse.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(warehouse))
     try:
+        con.execute("BEGIN")
         con.execute("CREATE SCHEMA IF NOT EXISTS raw")
         con.execute(
             f"CREATE OR REPLACE TABLE raw.files AS SELECT * FROM read_csv(?, {CSV_OPTIONS}, all_varchar = true)",
@@ -51,6 +52,18 @@ def load(warehouse: Path = WAREHOUSE) -> dict[str, int]:
                 """,
                 [[str(f) for f in files]],
             )
+        mismatches = con.execute("""
+            with actual as (
+                select file_id, count(*) as cells from raw.price_cells group by file_id
+            )
+            select file_id from raw.files f full join actual a using (file_id)
+            where f.file_id is null or
+                (parse_status = 'ok' and (cells is null or cells is distinct from try_cast(cebu_cells as bigint)))
+                or (parse_status is distinct from 'ok' and cells is not null)
+        """).fetchall()
+        if mismatches:
+            raise ValueError(f"Parsed CSV counts disagree with manifest for {len(mismatches)} files, first {mismatches[0][0]}")
+        con.execute("COMMIT")
         return {
             "files": con.execute("SELECT count(*) FROM raw.files").fetchone()[0],
             "price_cells": con.execute("SELECT count(*) FROM raw.price_cells").fetchone()[0],
