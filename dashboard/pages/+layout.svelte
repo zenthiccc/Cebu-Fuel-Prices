@@ -9,7 +9,8 @@
   const image = site + 'preview.png';
   const alt = 'Cebu Fuel Prices — weekly gasoline and diesel prices by city';
   // SvelteKit route IDs exclude the deployment base path and query string.
-  $: canonical = site + ($page.route.id === '/' ? '' : $page.route.id.slice(1) + '/');
+  $: route = $page.route.id?.slice(1);
+  $: canonical = route ? site + route + '/' : site;
 </script>
 
 <svelte:head>

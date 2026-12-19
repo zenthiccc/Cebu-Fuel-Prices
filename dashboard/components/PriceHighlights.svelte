@@ -1,9 +1,16 @@
 <script>
+  export let report;
   export let prices;
   export let cheapest;
 
   const pesos = value => '₱' + Number(value).toFixed(2);
 </script>
+
+<!-- Keep the external URL out of Evidence's Markdown base-path rewriting. -->
+<p class="markdown">
+  <strong>Week of {report.week_label}</strong> · ₱/L
+  <a class="markdown" href={report.source_url}>DOE report (PDF)</a>
+</p>
 
 <dl aria-label="Fuel prices this week">
   {#each prices as row}
@@ -43,6 +50,7 @@
 </dl>
 
 <style>
+  a { white-space: nowrap; margin-left: 0.5rem; }
   dl {
     container-type: inline-size;
     display: grid;

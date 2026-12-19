@@ -11,8 +11,6 @@ from warehouse.weeks
 where week_start = (select max(week_start) from warehouse.common_price)
 ```
 
-**Week of {latest[0].week_label}** · ₱/L &nbsp; <a class="markdown" style="white-space: nowrap" href={latest[0].source_url}>DOE report (PDF)</a>
-
 ```sql headline
 -- Keep both cards even when DOE omits a product or all of Cebu City.
 with city as (
@@ -40,7 +38,7 @@ from prices
 where overall_min = (select min(overall_min) from prices)
 ```
 
-<PriceHighlights prices={headline} cheapest={cheapest[0]} />
+<PriceHighlights report={latest[0]} prices={headline} cheapest={cheapest[0]} />
 
 ## Common prices by city and municipality
 

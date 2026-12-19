@@ -76,6 +76,7 @@ How `ingest/parse_pdf.py` handles each one is in its docstrings.
 - **Dashboard:** Evidence.dev. It builds a static site from SQL and Markdown over DuckDB, and deploys free on Vercel or Netlify. Node is installed.
   - Checked 2026-11-27: `evidence-dev/template` now scaffolds **Evidence Studio** (hosted, account-based, CLI via `curl | sh`). This project uses the open-source `@evidence-dev/evidence` 40.1.8 from npm instead, which still builds a static site (`dashboard/`). It needs `typescript` pinned to 5.4.2.
   - Evidence bundles DuckDB 1.4, which can't open files written by Python's DuckDB 2.x. `ingest.cli export` copies the marts to `data/dashboard.duckdb` in storage format v1.0.0.
+  - GitHub Pages uses `basePath: "/Cebu-Fuel-Prices"`. Evidence prepends that path to dynamic links written in Markdown, even when a query returns an absolute HTTPS URL. Render the DOE report link in a Svelte component and test with the production base path. The postbuild script checks the link and search metadata and writes the sitemap.
 - **Schedule:** GitHub Actions, run weekly plus a manual trigger.
 - **Not Spark:** the data is small (about 13 cities and municipalities × 7 products × 9 brands per week). DuckDB is the right tool; the README should say so plainly.
 

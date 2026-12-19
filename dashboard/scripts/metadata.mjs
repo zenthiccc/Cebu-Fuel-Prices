@@ -9,6 +9,7 @@ for (const page of readdirSync('pages').filter(name => name.endsWith('.md'))) {
   // Evidence 40 adds its own account to every Twitter card.
   const html = readFileSync(file, 'utf8').replace('<meta name="twitter:site" content="@evidence_dev">', '');
   const head = html.split('</head>')[0];
+  if (!path) assert.match(html, /href="https:\/\/[^"]+">DOE report \(PDF\)<\/a>/);
   const url = head.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   assert.equal(url, `https://zenthiccc.github.io/Cebu-Fuel-Prices/${path}`);
   assert.ok(head.includes(`property="og:url" content="${url}"`), file);
