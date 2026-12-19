@@ -1,0 +1,70 @@
+# Publishes the MCP server: PyPI first, then the official MCP Registry.
+# Release: bump the version in mcp-server/pyproject.toml and server.json, update CHANGELOG.md,
+# merge, then push a tag `mcp-v<version>`.
+# One-time setup: on PyPI, add a trusted publisher for this repo, workflow mcp-release.yml,
+# environment "pypi". The registry login uses GitHub OIDC, so no secrets are needed.
+name: mcp-release
+
+on:
+  push:
+    tags: ["mcp-v*"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: mcp-server
+
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write  # PyPI trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: "3.13"
+      - name: The tag matches the package version
+        run: |
+          py=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)
+          test "mcp-v$py" = "$GITHUB_REF_NAME" && test "$py" = "$(jq -r .version server.json)"
+      - run: uv sync --frozen
+      - run: uv run pytest -q
+      - run: uv build
+      - run: uv publish --trusted-publishing always
+
+  registry:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write  # MCP Registry login with GitHub OIDC
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6  # v4.1.2
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -fsSL -o "$archive" "$base/$archive"
+          curl -fsSL -o "$archive.sigstore.json" "$base/$archive.sigstore.json"
+          cosign verify-blob --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" "$archive"
+          tar xzf "$archive" mcp-publisher
+      - name: Wait until PyPI serves this version
+        timeout-minutes: 10
+        run: |
+          v=$(jq -r '.packages[0].version' server.json)
+          until curl -fsS -o /dev/null "https://pypi.org/pypi/cebu-fuel-mcp/$v/json"; do sleep 15; done
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish
