@@ -2,6 +2,11 @@
 
 All notable changes to `cebu-fuel-mcp`. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-20
+
+### Fixed
+- The Docker image is now built for linux/amd64 and linux/arm64, so it runs natively on Apple Silicon and ARM servers (0.1.0 was amd64 only).
+
 ## [0.1.0] - 2026-12-20
 
 ### Added
