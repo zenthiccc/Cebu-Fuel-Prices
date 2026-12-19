@@ -7,7 +7,9 @@
     "sources": "evidence sources",
     "dev": "evidence dev",
     "build": "evidence build",
+    "postbuild": "node scripts/metadata.mjs",
     "build:strict": "evidence build:strict",
+    "postbuild:strict": "node scripts/metadata.mjs",
     "preview": "evidence preview"
   },
   "engines": {

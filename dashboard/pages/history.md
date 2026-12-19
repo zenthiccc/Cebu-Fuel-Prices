@@ -1,5 +1,6 @@
 ---
-title: Price history
+title: Cebu fuel price history
+description: Track weekly gasoline, diesel and kerosene prices by city or municipality in Cebu using Department of Energy reports since February 2023.
 ---
 
 ```sql areas

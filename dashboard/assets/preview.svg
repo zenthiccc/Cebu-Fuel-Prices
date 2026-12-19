@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#083842"/>
+  <circle cx="962" cy="300" r="253" fill="#104a53"/>
+  <circle cx="962" cy="300" r="205" fill="#196069"/>
+  <circle cx="1044" cy="185" r="75" fill="#ffda7e"/>
+  <path fill="#0c434c" d="M0 542Q300 492 564 518T1200 437V630H0Z"/>
+  <path fill="#13565d" d="M0 592Q320 536 630 575T1200 506V630H0Z"/>
+  <path d="M0 575Q282 505 622 554T1200 479" fill="none" stroke="#50e0ba" stroke-width="3"/>
+  <g transform="translate(710 91) scale(7.65)">
+    <path d="M38 33h3a5 5 0 0 1 5 5v6a4 4 0 0 0 8 0V26l-8-9" stroke="#50e0ba" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M13 51V17a5 5 0 0 1 5-5h16a5 5 0 0 1 5 5v34Z" fill="#f5fff9"/>
+    <rect x="18" y="18" width="16" height="11" rx="2" fill="#083842"/>
+    <rect x="9" y="48" width="34" height="5" rx="2" fill="#50e0ba"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-weight="bold">
+    <text x="82" y="135" font-size="27" letter-spacing="4" fill="#50e0ba">WEEKLY PUMP PRICES</text>
+    <text x="75" y="276" font-size="125" letter-spacing="-5" fill="#f5fff9">Cebu Fuel</text>
+    <text x="75" y="396" font-size="125" letter-spacing="-5" fill="#f5fff9">Prices</text>
+    <text x="82" y="475" font-weight="normal" font-size="34" fill="#c6f5e9">Compare gasoline and diesel by city</text>
+  </g>
+</svg>

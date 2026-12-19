@@ -1,8 +1,9 @@
 ---
-title: Fill-up cost
+title: Cebu fuel cost calculator
+description: Estimate your fill-up cost in Philippine pesos. Choose a Cebu city or municipality, fuel type and number of liters to compare costs across brands.
 ---
 
-What a fill-up costs at this week's prices, by brand.
+Estimate a fill-up by brand using the latest available prices for your location and fuel.
 
 ```sql areas
 select distinct area_name from warehouse.weekly_price order by 1

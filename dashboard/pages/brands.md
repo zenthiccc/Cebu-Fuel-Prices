@@ -1,5 +1,6 @@
 ---
-title: Brand spread
+title: Cebu fuel prices by brand
+description: Compare fuel brands in Cebu by city and fuel type. See how the gap between the cheapest and priciest brands changes each week.
 ---
 
 How much the brand you pick matters: the gap between the cheapest and the most expensive brand DOE found, per place and product. A brand's price is the middle of the range DOE reported for it.

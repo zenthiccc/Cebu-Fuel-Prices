@@ -1,5 +1,6 @@
 ---
-title: Data quality
+title: Cebu fuel price data quality
+description: Check which DOE fuel price reports cover Cebu, review missing weeks and see which prices were excluded from the dashboard.
 ---
 
 Every report DOE has published is downloaded once, parsed if possible, and recorded with its outcome. Nothing is skipped silently: a report that can't be parsed is listed here with the reason.

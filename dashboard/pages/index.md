@@ -1,5 +1,8 @@
 ---
-title: Cebu fuel prices
+title: Cebu Fuel Prices
+description: Compare weekly gasoline, diesel and kerosene prices across Cebu cities and municipalities. See DOE pump price ranges and the lowest reported RON 91 price.
+og:
+  title: Cebu Fuel Prices | Weekly Gasoline and Diesel Prices
 ---
 
 ```sql latest
