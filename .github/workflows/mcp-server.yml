@@ -44,12 +44,11 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           python-version: "3.13"
-      - name: Versions agree (pyproject, server.json)
+      - name: Versions agree (pyproject, server.json, every package in it)
         run: |
           py=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)
-          sj=$(jq -r .version server.json); pk=$(jq -r '.packages[0].version' server.json)
-          echo "pyproject $py, server.json $sj, package $pk"
-          test "$py" = "$sj" && test "$py" = "$pk"
+          test "$py" = "$(jq -r .version server.json)"
+          jq -r '.packages[] | .version // (.identifier | split(":") | last)' server.json | while read -r v; do test "$v" = "$py"; done
       - name: server.json matches the registry schema
         run: |
           curl -fsSL -o /tmp/server.schema.json "$(jq -r '."$schema"' server.json)"
@@ -63,5 +62,7 @@ jobs:
           uv venv /tmp/wheel-env
           uv pip install --python /tmp/wheel-env dist/*.whl
           /tmp/wheel-env/bin/cebu-fuel-mcp --version
-      - name: The Docker image builds
-        run: docker build -t cebu-fuel-mcp .
+      - name: The Docker image builds and carries the registry ownership label
+        run: |
+          docker build -t cebu-fuel-mcp .
+          test "$(docker inspect --format '{{index .Config.Labels "io.modelcontextprotocol.server.name"}}' cebu-fuel-mcp)" = "$(jq -r .name server.json)"

@@ -1,8 +1,11 @@
-# Publishes the MCP server: PyPI first, then the official MCP Registry.
-# Release: bump the version in mcp-server/pyproject.toml and server.json, update CHANGELOG.md,
-# merge, then push a tag `mcp-v<version>`.
-# One-time setup: on PyPI, add a trusted publisher for this repo, workflow mcp-release.yml,
-# environment "pypi". The registry login uses GitHub OIDC, so no secrets are needed.
+# Publishes the MCP server on a tag `mcp-v<version>`:
+#   1. tests, 2. the Docker image to ghcr.io/zenthiccc/cebu-fuel-mcp (always),
+#   3. the package to PyPI (only when the repo variable PUBLISH_PYPI is "true"),
+#   4. server.json to the official MCP Registry (GitHub OIDC login, no secrets).
+# Release: bump the version in mcp-server/pyproject.toml and server.json (and the image tag in
+# server.json), update CHANGELOG.md, merge, then push the tag.
+# To add PyPI: on pypi.org add a trusted publisher (this repo, workflow mcp-release.yml,
+# environment "pypi"), set the repo variable PUBLISH_PYPI=true, and add the pypi package to server.json.
 name: mcp-release
 
 on:
@@ -17,7 +20,48 @@ defaults:
     working-directory: mcp-server
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: "3.13"
+      - name: The tag matches the versions in pyproject.toml and server.json
+        run: |
+          py=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)
+          test "mcp-v$py" = "$GITHUB_REF_NAME"
+          test "$py" = "$(jq -r .version server.json)"
+          jq -r '.packages[] | .version // (.identifier | split(":") | last)' server.json | while read -r v; do test "$v" = "$py"; done
+      - run: uv sync --frozen
+      - run: uv run pytest -q
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - name: Build and push to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v=${GITHUB_REF_NAME#mcp-v}
+          image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cebu-fuel-mcp
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -t "$image:$v" -t "$image:latest" .
+          docker push "$image:$v"
+          docker push "$image:latest"
+
   pypi:
+    needs: test
+    if: vars.PUBLISH_PYPI == 'true'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -29,17 +73,12 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           python-version: "3.13"
-      - name: The tag matches the package version
-        run: |
-          py=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)
-          test "mcp-v$py" = "$GITHUB_REF_NAME" && test "$py" = "$(jq -r .version server.json)"
-      - run: uv sync --frozen
-      - run: uv run pytest -q
       - run: uv build
       - run: uv publish --trusted-publishing always
 
   registry:
-    needs: pypi
+    needs: [image, pypi]
+    if: ${{ !cancelled() && needs.image.result == 'success' && (needs.pypi.result == 'success' || needs.pypi.result == 'skipped') }}
     runs-on: ubuntu-latest
     permissions:
       id-token: write  # MCP Registry login with GitHub OIDC
@@ -61,10 +100,11 @@ jobs:
             --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com" "$archive"
           tar xzf "$archive" mcp-publisher
-      - name: Wait until PyPI serves this version
+      - name: Wait until PyPI serves the version (if server.json lists a PyPI package)
         timeout-minutes: 10
         run: |
-          v=$(jq -r '.packages[0].version' server.json)
+          v=$(jq -r '[.packages[] | select(.registryType == "pypi") | .version][0] // empty' server.json)
+          [ -z "$v" ] && exit 0
           until curl -fsS -o /dev/null "https://pypi.org/pypi/cebu-fuel-mcp/$v/json"; do sleep 15; done
       - run: ./mcp-publisher login github-oidc
       - run: ./mcp-publisher publish

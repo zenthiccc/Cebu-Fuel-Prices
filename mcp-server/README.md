@@ -29,12 +29,18 @@ The tools accept the place names people actually type ("Cebu", "lapulapu", "Sta.
 
 ## Use it
 
-Needs [`uv`](https://docs.astral.sh/uv/). `uvx` downloads and runs the server, and the server downloads about 3 MB of data on first use.
+It's listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.zenthiccc/cebu-fuel-prices`. There are two ways to run it, and on first use the server downloads about 3 MB of data:
+- with [`uv`](https://docs.astral.sh/uv/), from this repository;
+- with Docker, from `ghcr.io/zenthiccc/cebu-fuel-mcp`.
 
 **Claude Code**
 ```sh
-claude mcp add cebu-fuel -- uvx cebu-fuel-mcp
+claude mcp add cebu-fuel -- uvx --from "git+https://github.com/zenthiccc/Cebu-Fuel-Prices#subdirectory=mcp-server" cebu-fuel-mcp
+# or with Docker:
+claude mcp add cebu-fuel -- docker run -i --rm ghcr.io/zenthiccc/cebu-fuel-mcp --transport stdio
 ```
+
+In the configs below, `uvx cebu-fuel-mcp` is the short form once the package is on PyPI. Until then, use the `--from` form above.
 
 **Codex CLI** (`~/.codex/config.toml`)
 ```toml
@@ -52,8 +58,6 @@ args = ["cebu-fuel-mcp"]
 ```json
 { "servers": { "cebu-fuel": { "type": "stdio", "command": "uvx", "args": ["cebu-fuel-mcp"] } } }
 ```
-
-Before the package is on PyPI, use `uvx --from "git+https://github.com/zenthiccc/Cebu-Fuel-Prices#subdirectory=mcp-server" cebu-fuel-mcp` in place of `uvx cebu-fuel-mcp`.
 
 Try it with the [MCP Inspector](https://github.com/modelcontextprotocol/inspector): `npx @modelcontextprotocol/inspector uvx cebu-fuel-mcp`.
 
@@ -90,12 +94,12 @@ flowchart LR
 The server speaks stateless Streamable HTTP with JSON responses, so any number of replicas can serve it behind a load balancer.
 
 ```sh
-docker build -t cebu-fuel-mcp .
-docker run -p 8080:8080 -e CEBU_FUEL_ALLOWED_HOSTS=fuel.example.com cebu-fuel-mcp
+docker run -p 8080:8080 -e CEBU_FUEL_ALLOWED_HOSTS=fuel.example.com ghcr.io/zenthiccc/cebu-fuel-mcp
+# or build it: docker build -t cebu-fuel-mcp .
 # MCP endpoint: http://localhost:8080/mcp   health: /healthz
 ```
 
-The image runs as a non-root user and has a health check. Any container host works (Cloud Run, Fly.io, Render, a VPS). On a loopback address the server checks Host and Origin headers automatically. On a public address, set `CEBU_FUEL_ALLOWED_HOSTS` to the public hostname. The data is public and the tools are read-only, so the server needs no authentication. Put rate limiting in front of it at the platform.
+The image runs as a non-root user. Point the platform's health check at `/healthz`. Any container host works (Cloud Run, Fly.io, Render, a VPS). On a loopback address the server checks Host and Origin headers automatically. On a public address, set `CEBU_FUEL_ALLOWED_HOSTS` to the public hostname. The data is public and the tools are read-only, so the server needs no authentication. Put rate limiting in front of it at the platform.
 
 ## Develop
 
@@ -113,7 +117,7 @@ What the tests cover:
 - **Transports:** the real stdio and HTTP transports in subprocesses.
 - **Contract:** checks against the real marts. These tests run when `../data/dashboard.duckdb` exists.
 
-Releases: bump the version in `pyproject.toml` and `server.json`, update `CHANGELOG.md`, and push a tag `mcp-v<version>`. `.github/workflows/mcp-release.yml` publishes to PyPI with trusted publishing and then to the [MCP Registry](https://registry.modelcontextprotocol.io).
+Releases: bump the version in `pyproject.toml` and `server.json` (including the image tag), update `CHANGELOG.md`, and push a tag `mcp-v<version>`. `.github/workflows/mcp-release.yml` runs the tests and pushes the image to GHCR. It publishes to PyPI with trusted publishing when the repository variable `PUBLISH_PYPI` is `true`. It then publishes `server.json` to the [MCP Registry](https://registry.modelcontextprotocol.io) with GitHub OIDC.
 
 ## Data notes
 
