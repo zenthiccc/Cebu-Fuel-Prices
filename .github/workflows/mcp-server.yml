@@ -1,0 +1,67 @@
+name: mcp-server
+
+on:
+  push:
+    branches: [main]
+    paths: ["mcp-server/**", ".github/workflows/mcp-server.yml"]
+  pull_request:
+    paths: ["mcp-server/**", ".github/workflows/mcp-server.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: mcp-server
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      # The contract tests against real data run in weekly.yml, where the pipeline builds it.
+      - run: uv run pytest -q
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: "3.13"
+      - name: Versions agree (pyproject, server.json)
+        run: |
+          py=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)
+          sj=$(jq -r .version server.json); pk=$(jq -r '.packages[0].version' server.json)
+          echo "pyproject $py, server.json $sj, package $pk"
+          test "$py" = "$sj" && test "$py" = "$pk"
+      - name: server.json matches the registry schema
+        run: |
+          curl -fsSL -o /tmp/server.schema.json "$(jq -r '."$schema"' server.json)"
+          uv run --with jsonschema python -c "import json, jsonschema; jsonschema.validate(json.load(open('server.json')), json.load(open('/tmp/server.schema.json')))"
+      - name: README carries the registry ownership marker
+        run: |
+          grep -q "mcp-name: $(jq -r .name server.json)" README.md
+      - run: uv build
+      - name: The wheel installs and starts
+        run: |
+          uv venv /tmp/wheel-env
+          uv pip install --python /tmp/wheel-env dist/*.whl
+          /tmp/wheel-env/bin/cebu-fuel-mcp --version
+      - name: The Docker image builds
+        run: docker build -t cebu-fuel-mcp .
