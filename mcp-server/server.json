@@ -3,7 +3,7 @@
   "name": "io.github.zenthiccc/cebu-fuel-prices",
   "title": "Cebu Fuel Prices",
   "description": "Weekly pump prices across Cebu, Philippines, from DOE reports: latest, history, brands",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://zenthiccc.github.io/Cebu-Fuel-Prices/",
   "repository": {
     "url": "https://github.com/zenthiccc/Cebu-Fuel-Prices",
@@ -14,7 +14,7 @@
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/zenthiccc/cebu-fuel-mcp:0.1.0",
+      "identifier": "ghcr.io/zenthiccc/cebu-fuel-mcp:0.1.1",
       "transport": {
         "type": "stdio"
       },

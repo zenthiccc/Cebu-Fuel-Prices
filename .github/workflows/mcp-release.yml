@@ -55,9 +55,16 @@ jobs:
           v=${GITHUB_REF_NAME#mcp-v}
           image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cebu-fuel-mcp
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build -t "$image:$v" -t "$image:latest" .
-          docker push "$image:$v"
-          docker push "$image:latest"
+          # QEMU for the arm64 half (the same image docker/setup-qemu-action installs), then a
+          # multi-platform build. No provenance manifests, so the index lists only the two platforms;
+          # the registry ownership annotation is on the index and on each manifest.
+          docker run --privileged --rm tonistiigi/binfmt --install arm64
+          docker buildx create --use --name multiarch
+          name=$(jq -r .name server.json)
+          docker buildx build --platform linux/amd64,linux/arm64 --provenance=false \
+            --annotation "index,manifest:io.modelcontextprotocol.server.name=$name" \
+            -t "$image:$v" -t "$image:latest" --push .
+          docker buildx imagetools inspect "$image:$v"
 
   pypi:
     needs: test
