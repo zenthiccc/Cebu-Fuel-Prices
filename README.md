@@ -8,6 +8,16 @@ Weekly pump prices across Cebu, by city/municipality, product and brand, parsed 
 
 [![A tour of the dashboard: this week, price history, brand spread, fill-up cost and data quality](docs/screenshots/tour.gif)](https://zenthiccc.github.io/Cebu-Fuel-Prices/)
 
+## Ask an AI assistant (MCP server)
+
+[`mcp-server/`](./mcp-server) is a [Model Context Protocol](https://modelcontextprotocol.io) server over the same marts. It lets Claude, ChatGPT/Codex, Cursor, Gemini or VS Code answer "where is diesel cheapest this week?" from tested data, with the DOE report cited:
+
+```sh
+claude mcp add cebu-fuel -- uvx cebu-fuel-mcp
+```
+
+It has eight read-only tools (latest prices, history, brand comparison, area ranking, fill-up cost, weekly changes, coverage), stdio and Streamable HTTP transports, and a Docker image. The weekly run publishes the marts for it and runs its tests against them. Details in [mcp-server/README.md](./mcp-server/README.md).
+
 ## Architecture
 
 ```mermaid
@@ -40,6 +50,7 @@ flowchart LR
     subgraph SERVE["Serving: dashboard/"]
         dashdb[("data/dashboard.duckdb<br/>copy of the marts, DuckDB 1.x format")]
         evidence["Evidence.dev static site<br/>→ GitHub Pages"]
+        mcp["mcp-server/<br/>MCP tools for AI assistants"]
     end
 
     idx --> scrape -->|new links| man
@@ -52,6 +63,7 @@ flowchart LR
     stg --> int --> marts
     seeds --> marts
     marts -->|"export (ingest.cli export)"| dashdb --> evidence
+    dashdb -->|"published on Pages"| mcp
 ```
 
 It's ELT, not ETL: Python only gets the numbers out of the PDFs and lands them as files. All cleaning, joining and testing happens inside the warehouse with dbt.
@@ -63,7 +75,7 @@ It's ELT, not ETL: Python only gets the numbers out of the PDFs and lands them a
 | **L · Load** | Replace the `raw` schema with the manifest and the parsed cells, as is | `ingest/load.py` → `raw.files`, `raw.price_cells` |
 | **Data warehouse** | DuckDB file with the layers `raw` → `staging` → `intermediate` → `marts`, plus `seeds` | `data/warehouse.duckdb` (not in git) |
 | **T · Transform** | dbt models: canonical names and PSGC codes, typed week dates, out-of-range prices flagged and kept out of the marts, facts and dimensions, 51 tests | `dbt/models/`, `dbt/seeds/`, `dbt/tests/` |
-| **Serving** | The marts copied to a file Evidence's older DuckDB can read, then SQL + Markdown pages built into a static site | `data/dashboard.duckdb`, `dashboard/` |
+| **Serving** | The marts copied to a file Evidence's older DuckDB can read, then SQL + Markdown pages built into a static site. The same file is published on Pages for the MCP server | `data/dashboard.duckdb`, `dashboard/`, `mcp-server/` |
 
 "Data lake" here means a folder of files, not cloud object storage. It plays the same part: the untouched source files kept beside the data parsed from them, so the warehouse can be rebuilt from them at any time.
 
@@ -118,6 +130,7 @@ uv run pytest
 ingest/      scrape_index.py, download.py, parse_pdf.py, parse_all.py, load.py, lgus.py, cli.py
 dbt/         models/{staging,intermediate,marts}, seeds (PSGC codes, aliases, products, brands), tests
 dashboard/   Evidence.dev pages: this week, history, brand spread, fill-up cost, data quality
+mcp-server/  MCP server over the marts (its own package, tests, Dockerfile and release workflow)
 tests/       pytest; fixtures/ = 6 sample PDFs + expected CSVs
 data/        raw/ (PDFs, not in git), parsed/ (in git), *.duckdb (not in git)
 manifest.csv one row per downloaded report, with parse status and reason
