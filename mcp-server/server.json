@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.zenthiccc/cebu-fuel-prices",
+  "title": "Cebu Fuel Prices",
+  "description": "Weekly pump prices across Cebu, Philippines, from DOE reports: latest, history, brands",
+  "version": "0.1.0",
+  "websiteUrl": "https://zenthiccc.github.io/Cebu-Fuel-Prices/",
+  "repository": {
+    "url": "https://github.com/zenthiccc/Cebu-Fuel-Prices",
+    "source": "github",
+    "id": "1474832679",
+    "subfolder": "mcp-server"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "cebu-fuel-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "CEBU_FUEL_DB",
+          "description": "Optional: read this local DuckDB file instead of downloading the published weekly data.",
+          "format": "filepath",
+          "isRequired": false
+        },
+        {
+          "name": "CEBU_FUEL_REFRESH_HOURS",
+          "description": "Optional: hours between checks for new weekly data (default 6).",
+          "format": "number",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
