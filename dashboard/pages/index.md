@@ -3,42 +3,45 @@ title: Cebu fuel prices
 ---
 
 ```sql latest
-select max(week_start) as week_start, strftime(max(week_start), '%B %-d, %Y') as week_label
-from warehouse.common_price
+select strftime(week_start, '%B %-d, %Y') as week_label, source_url
+from warehouse.weeks
+where week_start = (select max(week_start) from warehouse.common_price)
 ```
 
-Prevailing pump prices in Cebu, by city and municipality, from the Department of Energy's weekly Visayas price monitoring.
-Latest report: the week of **<Value data={latest} column=week_label />**. Prices are pesos per liter.
+**Week of {latest[0].week_label}** · ₱/L &nbsp; <a class="markdown" style="white-space: nowrap" href={latest[0].source_url}>DOE report (PDF)</a>
 
 ```sql headline
--- Cebu City's latest report with a COMMON price, per product. DOE sometimes gives
--- no COMMON price there (week of Nov 24, 2026), so this isn't always the latest week.
-select c.product, c.common_price, w.change, c.week_start,
-       strftime(c.week_start, '%B %-d, %Y') as week_label
-from warehouse.common_price c
+-- Keep both cards even when DOE omits a product or all of Cebu City.
+with city as (
+    select * from warehouse.common_price
+    where area_name = 'Cebu City'
+      and week_start = (select max(week_start) from warehouse.common_price)
+)
+select p.product, c.common_price, c.overall_min, c.overall_max,
+       w.change, strftime(w.prev_week_start, '%b %-d, %Y') as comparison_week
+from (values ('RON 91'), ('DIESEL')) p(product)
+left join city c using (product)
 left join warehouse.week_over_week w using (area_name, product, week_start)
-where c.area_name = 'Cebu City' and c.common_price is not null
-qualify row_number() over (partition by c.product order by c.week_start desc) = 1
+order by p.product desc
 ```
 
 ```sql cheapest
-select area_name, common_price
-from warehouse.common_price
-where product = 'RON 91' and common_price is not null
-  and week_start = (select max(week_start) from warehouse.common_price)
-order by common_price
-limit 1
+with prices as (
+    select area_name, overall_min
+    from warehouse.common_price
+    where product = 'RON 91'
+      and week_start = (select max(week_start) from warehouse.common_price)
+)
+select min(overall_min) as price, string_agg(area_name, ', ' order by area_name) as places
+from prices
+where overall_min = (select min(overall_min) from prices)
 ```
 
-<Grid cols=3>
-<BigValue data={headline.where(`product = 'RON 91'`)} value=common_price fmt='"₱"0.00' comparison=change comparisonFmt='"₱"0.00' comparisonTitle="vs last report with a common price" title={`Cebu City · RON 91 · ${headline.find(row => row.product === 'RON 91')?.week_label ?? "No data"}`} downIsGood=true />
-<BigValue data={headline.where(`product = 'DIESEL'`)} value=common_price fmt='"₱"0.00' comparison=change comparisonFmt='"₱"0.00' comparisonTitle="vs last report with a common price" title={`Cebu City · Diesel · ${headline.find(row => row.product === 'DIESEL')?.week_label ?? "No data"}`} downIsGood=true />
-<BigValue data={cheapest} value=common_price fmt='"₱"0.00' title="Cheapest RON 91 this week" comparison=area_name comparisonTitle="" />
-</Grid>
+<PriceHighlights prices={headline} cheapest={cheapest[0]} />
 
-## This week, by city and municipality
+## Common prices by city and municipality
 
-DOE's **common price**: the price most stations it called were charging. A dash means DOE gave no common price for that product there.
+The **common price** is what most stations surveyed by the Department of Energy (DOE) charged per liter. A dash means DOE gave no common price. See the [price ranges](#price-ranges-this-week) for the lowest and highest prices recorded.
 
 ```sql this_week
 select
