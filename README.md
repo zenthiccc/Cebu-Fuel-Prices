@@ -13,7 +13,7 @@ Weekly pump prices across Cebu, by city/municipality, product and brand, parsed 
 [`mcp-server/`](./mcp-server) is a [Model Context Protocol](https://modelcontextprotocol.io) server over the same marts. It lets Claude, ChatGPT/Codex, Cursor, Gemini or VS Code answer "where is diesel cheapest this week?" from tested data, with the DOE report cited:
 
 ```sh
-claude mcp add cebu-fuel -- uvx cebu-fuel-mcp
+claude mcp add cebu-fuel -- docker run -i --rm ghcr.io/zenthiccc/cebu-fuel-mcp --transport stdio
 ```
 
 It has eight read-only tools (latest prices, history, brand comparison, area ranking, fill-up cost, weekly changes, coverage), stdio and Streamable HTTP transports, and a Docker image. The weekly run publishes the marts for it and runs its tests against them. Details in [mcp-server/README.md](./mcp-server/README.md).

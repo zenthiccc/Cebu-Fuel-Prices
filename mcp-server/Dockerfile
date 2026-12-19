@@ -10,9 +10,15 @@ COPY src ./src
 RUN uv sync --frozen --no-dev --no-editable
 
 FROM python:3.13-slim
+LABEL io.modelcontextprotocol.server.name="io.github.zenthiccc/cebu-fuel-prices" \
+      org.opencontainers.image.source="https://github.com/zenthiccc/Cebu-Fuel-Prices" \
+      org.opencontainers.image.description="MCP server for weekly Cebu fuel prices from DOE reports" \
+      org.opencontainers.image.licenses="MIT"
 RUN useradd --create-home --uid 10001 app
 COPY --from=build --chown=app:app /app/.venv /app/.venv
 USER app
+# Streamable HTTP by default, for hosting; `--transport stdio` (as the MCP Registry entry passes)
+# makes it a local stdio server: docker run -i --rm ghcr.io/zenthiccc/cebu-fuel-mcp --transport stdio
 ENV PATH="/app/.venv/bin:$PATH" \
     MCP_TRANSPORT=streamable-http \
     HOST=0.0.0.0 \
@@ -20,6 +26,5 @@ ENV PATH="/app/.venv/bin:$PATH" \
     CEBU_FUEL_CACHE_DIR=/home/app/.cache/cebu-fuel-mcp \
     PYTHONUNBUFFERED=1
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
-    CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/healthz', timeout=4)"
-CMD ["cebu-fuel-mcp"]
+# Health: GET /healthz (configure it on the hosting platform; a stdio container has no HTTP port).
+ENTRYPOINT ["cebu-fuel-mcp"]

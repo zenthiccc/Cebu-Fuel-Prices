@@ -13,19 +13,20 @@
   },
   "packages": [
     {
-      "registryType": "pypi",
-      "registryBaseUrl": "https://pypi.org",
-      "identifier": "cebu-fuel-mcp",
-      "version": "0.1.0",
-      "runtimeHint": "uvx",
-      "transport": { "type": "stdio" },
-      "environmentVariables": [
+      "registryType": "oci",
+      "identifier": "ghcr.io/zenthiccc/cebu-fuel-mcp:0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeHint": "docker",
+      "packageArguments": [
         {
-          "name": "CEBU_FUEL_DB",
-          "description": "Optional: read this local DuckDB file instead of downloading the published weekly data.",
-          "format": "filepath",
-          "isRequired": false
-        },
+          "type": "named",
+          "name": "--transport",
+          "value": "stdio"
+        }
+      ],
+      "environmentVariables": [
         {
           "name": "CEBU_FUEL_REFRESH_HOURS",
           "description": "Optional: hours between checks for new weekly data (default 6).",
